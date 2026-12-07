@@ -4,13 +4,17 @@ Visor de escritorio en Rust para explorar mediciones de pozo y **pasar de una mu
 
 ## Abrir el visor
 
-Desde la carpeta del proyecto en WSL, ejecuta:
+Desde la carpeta del proyecto en WSL o Linux, ejecuta:
 
 ```sh
 ./abrir-visor
 ```
 
 El lanzador usa el ejecutable ya compilado. El resto de la prueba se hace en la ventana.
+
+## Repositorio y datos
+
+El código está en un repositorio **privado**: [visualizador-de-archivos-pozos](https://github.com/Danie041006/visualizador-de-archivos-pozos). El corpus `archivos_dlis/` (1,9 GB) no se versiona; solo entran su `README.md` y `_procedencia/` con fuentes, licencias e inventarios. Antes de cambiar la visibilidad a pública, revisa [Repositorio seguro](docs/repositorio-seguro.md).
 
 ## Probar el ejemplo de Colab
 

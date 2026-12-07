@@ -198,4 +198,45 @@ Así el repo público no necesita distribuir datos restringidos.
 [ ] 2FA, secret scanning y push protection activos
 ```
 
+## 11. Estado del repositorio (7 de diciembre de 2026)
+
+El repositorio ya existe y es **privado**:
+
+```text
+https://github.com/Danie041006/visualizador-de-archivos-pozos
+rama principal: main
+primer commit:  129e38df4d264b8e0cad4dcde42165ed72f74039
+```
+
+Contenido del primer commit:
+
+- **124 archivos** y 42.480 líneas, unos **4,0 MiB**;
+- 20 archivos de `archivos_dlis/_procedencia/` (1,1 MiB): fuentes, licencias, inventarios y SHA-256;
+- **ningún** `.dlis`, `.lis`, `.las`, `.zip`, `target/`, `dist/` ni `.env`;
+- 13 capturas de `docs/`, incluidas las del DLIS original. Al ser un repositorio **privado** no hay redistribución pública, pero **no deben publicarse** si el repositorio cambia a público sin derechos confirmados.
+
+El remoto usa **SSH** (`git@github.com:Danie041006/...`) porque el token OAuth de `gh` solo tiene los scopes `gist`, `read:org` y `repo`. GitHub rechaza por HTTPS cualquier push que cree o modifique `.github/workflows/` sin el scope `workflow`:
+
+```text
+refusing to allow an OAuth App to create or update workflow ... without `workflow` scope
+```
+
+Para usar HTTPS con `gh` hay que ampliar el token:
+
+```bash
+gh auth refresh -h github.com -s workflow
+```
+
+Con SSH no hace falta: la llave `~/.ssh/id_ed25519` está autenticada como `Danie041006`.
+
+Se lanzó el workflow **Construir y empaquetar binarios** mediante `workflow_dispatch`:
+
+```text
+https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/47910427306
+```
+
+La ejecución cubre Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel: compilación, pruebas sin interfaz, empaquetado Linux y SBOM. El resultado se debe consultar en esa URL; una ejecución verde no sustituye la prueba en una máquina limpia.
+
+El corpus sigue **fuera de Git**: 1,9 GB en `archivos_dlis/`, con backup aparte y `sha256sum -c archivos_dlis/_procedencia/SHA256SUMS`.
+
 Si quieres, en el siguiente paso puedo revisar el árbol ya copiado en Debian y dejarte el primer commit preparado sin ejecutarlo.

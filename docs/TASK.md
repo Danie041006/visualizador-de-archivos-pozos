@@ -272,7 +272,7 @@ Rust no es una promesa: hay que medirlo. La elección se justifica si los presup
 | ID | Pri | Tarea | Criterio de aceptación | Esf. |
 | --- | --- | --- | --- | --- |
 | J01 | P1 | ◐ Ejecutar el workflow de CI en GitHub y corregir dependencias. | Workflow actualizado para empaquetar y probar; no se ejecutó en GitHub. | M |
-| J02 | P1 | ◐ Paquete Linux (tar.gz). | `scripts/empaquetar-linux.sh` genera y `scripts/verificar-paquete.sh` valida un tar.gz de 10 archivos, sin DLIS ni corpus. Falta probarlo en una máquina limpia. | M |
+| J02 | P1 | ◐ Paquete Linux (tar.gz). | `scripts/empaquetar-linux.sh` genera y `scripts/verificar-paquete.sh` valida un tar.gz de 9 archivos, sin DLIS ni corpus. Falta probarlo en una máquina limpia. | M |
 | J03 | P1 | Paquete Windows `.zip`. | Arranca en Windows 10/11 limpio. | M |
 | J04 | P1 | Paquete macOS ARM64/Intel; nota de Gatekeeper. | Arranca con clic derecho/Abrir. | M |
 | J05 | P1 | ◐ Versionado, checksums y notas de release. | El paquete y el SBOM tienen SHA-256 y verificación; faltan notas de release y tag. | S |
