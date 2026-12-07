@@ -1,0 +1,304 @@
+0719146139a88d770e93836595fbab77c25086008abfc87588782853b0cffbf6  archivos_dlis/1API_0001__PR_1API_0001__PR.dlis
+5f05f8da5efb617a5f170a9d03dcf469ddc4c3a01a681f46c3b031cdd10571d3  archivos_dlis/dlisio-pruebas/data/206_05a-_3_DWL_DWL_WIRE_258276498.DLIS
+3fa421137928fb80ec50baa3ed3e7135b6cde8080102f5c0d683d03b20d6c873  archivos_dlis/dlisio-pruebas/data/chap2/1lr-in-2vrs.dlis
+8dfb3244632ae4fb8b194f423cc0d29d652f67616a3603177555b3cf3678ef80  archivos_dlis/dlisio-pruebas/data/chap2/2lr-in-vr.dlis
+a52f394aa9156dd9a337059e5a6dfba137b471f14b727fc8eb4c3579e10b4fc2  archivos_dlis/dlisio-pruebas/data/chap2/3lr-in-vr-one-encrypted.dlis
+18e30b7b8d3ecb1697472625d94fe913fbec1f9d0eefe8bfd2011113cf9cb292  archivos_dlis/dlisio-pruebas/data/chap2/3lrs-in-vr.dlis
+01dbf15628c9a277e3766ba1ea6b4e53b22902d33cfd285b936c024bf85e34ed  archivos_dlis/dlisio-pruebas/data/chap2/7K-file.dlis
+40452a97afef85bc4af0155e8ccbe0c65e94d65c1cba4c5c52156b0e206927d6  archivos_dlis/dlisio-pruebas/data/chap2/attrs-inconsistency-type-pred.dlis
+21dabc47a9974537dd918c76c9fe4f038a1041d56d84a9fe344abd41a7bc5a6e  archivos_dlis/dlisio-pruebas/data/chap2/ends-on-FF-01.dlis
+7bcb869da73922f56b76a29b35f474659500dc9ebac24266ee32fc3c4ec156ec  archivos_dlis/dlisio-pruebas/data/chap2/incomplete-sul.dlis
+b6677a2e337252b317c6f79cc87c912ec417d043c796bd3edf74a35e6011e8f5  archivos_dlis/dlisio-pruebas/data/chap2/incomplete-vr.dlis
+b0e9a5e89a99632e9b8234a37c99986f354da7e603385f6e9da44f25923acd58  archivos_dlis/dlisio-pruebas/data/chap2/lf-lrs-inconsistency.dlis
+61494261df8fd42ed81661fdc6e89713efc52de7ef46703d1e8b397d0129e3d6  archivos_dlis/dlisio-pruebas/data/chap2/lf-truncated-after-lrsh.dlis
+938ca381943973af068e12d5655b9787ec11aab61f458727e1469de6d780fe39  archivos_dlis/dlisio-pruebas/data/chap2/missing-sul.dlis
+cc802660561579093c9ec6d3fbd0769c1c5352727880406062ac819731d2a1af  archivos_dlis/dlisio-pruebas/data/chap2/old-vr.dlis
+7c9f15a82e8709b0d1df349400d1664c46c18b5610408450ebca15df48a8155b  archivos_dlis/dlisio-pruebas/data/chap2/padbytes-bad.dlis
+9196c8ccd883a01273f91c3d65367ca1b77c38ec3837cf9eec7153ae79f2f5d7  archivos_dlis/dlisio-pruebas/data/chap2/padbytes-encrypted.dlis
+1dd86fb0206fb6459b9e4e5e9732feab7951d57428036f8ea6dec0cec23cbe89  archivos_dlis/dlisio-pruebas/data/chap2/padbytes-large-as-record.dlis
+6e91261041b05dac00e435843aea8ce516a97352ce588e595a8ac79577bf6e12  archivos_dlis/dlisio-pruebas/data/chap2/padbytes-large-as-seg-explict.dlis
+7c96a78708f5265e1c111b4db04040438f97e241b4fd501f76dfe9439766ba42  archivos_dlis/dlisio-pruebas/data/chap2/padbytes-large-as-seg-implicit.dlis
+1fc7adc0fef46caba56f26987d9527fede202cd80e51ff2e9a4073b00f7af66f  archivos_dlis/dlisio-pruebas/data/chap2/pre-sul-garbage.dlis
+3d8e18d391ed49a9413329cfcb1f9b21deb48df00ea4515b0d1e1d322b845153  archivos_dlis/dlisio-pruebas/data/chap2/pre-sul-pre-vrl-garbage.dlis
+c5455255859d606603f645c61d49088087dcc635965029da1318abc48bafe94b  archivos_dlis/dlisio-pruebas/data/chap2/small.dlis
+bda034223d0f6980c6317fb25bd1ee90419ea77d7486cd95689d53c1f10240a1  archivos_dlis/dlisio-pruebas/data/chap2/too-small-record.dlis
+1fa5af9658468b5d3e009f9a3e2b6859dcbff0bdeba30365e24c783673812975  archivos_dlis/dlisio-pruebas/data/chap2/truncated-after-lrsh.dlis
+be72027277621690754002acfa193fc5ccc47c7895852f016dfcc99882a31f75  archivos_dlis/dlisio-pruebas/data/chap2/truncated-in-iflr.dlis
+b98bc6ee6fd872f60867d142b6594adba3d062cae4c46a3d45d1e6f3f06d7dd3  archivos_dlis/dlisio-pruebas/data/chap2/truncated-in-lrsh.dlis
+82f8b7017b1cbd83684aa26cadae44c8951154a2b35c012a657158ab45f8eb6d  archivos_dlis/dlisio-pruebas/data/chap2/truncated-in-lrsh-vr-over.dlis
+cb881aa30d726417d9887d45eaa317f468356ca6ddd426a6bc3be02ec6f0203e  archivos_dlis/dlisio-pruebas/data/chap2/truncated-in-second-lr.dlis
+08a52b7cfb028161d5d874b01e1f7f812c76bd5104616431921964ac9d37f688  archivos_dlis/dlisio-pruebas/data/chap2/truncated-in-sul.dlis
+13456f238273b0f1624c17eb979f937e54a7acaf5c3f9cebb56726c3a22ab6fb  archivos_dlis/dlisio-pruebas/data/chap2/truncated-lr-no-lrs-in-vr.dlis
+2feed81e888bfd04cc936c48a053690bafa44eb7d30eb314976253e2efebabdb  archivos_dlis/dlisio-pruebas/data/chap2/truncated-lr-no-lrs-vr-over.dlis
+cdd4ccbc1c59d802fe4cddaf59565519f41f34dcb1d5b713c113d52e695d9375  archivos_dlis/dlisio-pruebas/data/chap2/truncated-on-full-lr.dlis
+4d98cefe4bceeca771d10a4aa60b0b800bebdb8bb4a5dee5adf738e528992ef7  archivos_dlis/dlisio-pruebas/data/chap2/wrong-lrhs.dlis
+a1cc8a591a04fbe55dcf57d0c0469a81588bd493a97e7b25b6eb20f5e8824ce1  archivos_dlis/dlisio-pruebas/data/chap2/zeroed-in-1st-lr.dlis
+c65517f10461f67f245f8e2cfdf00e32012353ce586e5138936a83f2ac1fa8f3  archivos_dlis/dlisio-pruebas/data/chap2/zeroed-in-2nd-lr.dlis
+6ddf9a31afeccff916bdcdce32479b9ca0156a4bd4fcb6fec5dc6a43ffe38289  archivos_dlis/dlisio-pruebas/data/chap3/explicit/broken-in-set.dlis
+5f91e0a20de872896c3ad4f8b016b2a5fc46dbbe09dac79f32e3ba71517dcf39  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-broken-obname.dlis
+15e8dcb0df678060f2755959a457be08884407a68b27594292c1330858492ab7  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-encrypted.dlis
+1d490bf3b8a68e0d94d3651360e9e29dfc29a1e04ebc0a38bde1f176348875f6  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-many-in-same-vr.dlis
+05335f0cd93f0277c8d3132fc691fa1706a983a06c30badfb913abf3dbac3e0d  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-non-0-non-1-type.dlis
+9d202b41f1cb0baf7d1d9c857ac50da4e05c16645e3834143d161376cdcc0fd4  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-vr-aligned.dlis
+98f8aa527629960b3f20f4eb6b41a1affc90a6d30a6dd4688d52f673d4688454  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-vr-aligned-padding.dlis
+cd253b437f29d73e21e6f42f6bb0430cebec55f4fed464f2142785dab2de2b73  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-vr-disaligned-checksum.dlis
+342a88068b0f9b6095ac47ac72e632b166c9b3433e5438f6f8aad09c4df65d78  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-vr-disaligned.dlis
+c78ac5bb6c67855e45ee7caf39fd88fb573753c91a72df69bb88cc1a2142801f  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-vr-disaligned-in-obname.dlis
+68771d2b5ce2cca5d67f3073808bea035f5102f0f6248ae5c87dedde11cfdc9e  archivos_dlis/dlisio-pruebas/data/chap3/implicit/fdata-vr-obname-trailing.dlis
+f7d6774cee27fa4a19b7bde9248b3eb85421d78fcdf3e4464a3152d009e436ba  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/1-channel-2-frames.dlis
+3db42050a8397ba6a04731dedeb4fcc87ed660dca9d7dbd08dae351ed9c309b2  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/2-channels-same-content-diff-sign.dlis
+c53835fb8e4c0bc64bf39ec286f0c74335179ef546a86a43d805be0c92d93ad2  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/2-channels-same-sign-diff-content.dlis
+68d2a2bf3dd9b6d77de19993e64c43c536529d1955a43dae3394090b2de6b539  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/2-channels-same-sign-same-content.dlis
+1a90431675d93fbb07f57bae16ad5a062ec3d9469214c51a611c721612730f09  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/channel-missing.dlis
+7ede01df9a37a027af8a29516ddcacc7ecf2f28fa185da23e379c8f2236f5490  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/duplicated.dlis
+0385de4dbeaf8feaa3e7778bcd8c3b2dc2ccc97e6db573221196dda678a51bd9  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/indexed-no-channels.dlis
+a99b968ca9de711fef4004a1e3a28c6ed86243c69b9b02d88a549fa78e82acfe  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/mainframe.dlis
+dcb530c0087df6a5d8959441c9803d4848321718e55ec7ea6b912bd5d67a30ac  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/no-dimension.dlis
+319235a75dccfa89b67c3235d246131920aba5f852fe4aabaae864ed0ca0b979  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/nonindexed.dlis
+22880c49362403f56e3e1228b1349748f61bf5fe7fb72ae93306904ce8e70533  archivos_dlis/dlisio-pruebas/data/chap4-7/eflr/frames-and-channels/various.dlis
+f44bc1fdf9bd2b857799f1cf771e9c6e14c276def3f2018c90b55b8a9a798982  archivos_dlis/dlisio-pruebas/data/chap4-7/encoded-obname.dlis
+b0c35c1cb3658ae39804f80fe3944eecbc076e27c294c376e26d14156b1d0433  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/all-reprcodes.dlis
+b9e87bbe2c7ec0c7be6ae49f9059c4031116e98ffd717e7d1ba097b495594f2d  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/big-ascii.dlis
+5a8d61e1088b05b31af8769fe48acbba35649befa4c60d70e43011ed50b023b4  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/broken-ascii.dlis
+85d2fc2fa2cbca1432bab2fc8e36ae0eac2b440aeb4b4efeff145bdfbb6c8301  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/broken-fmt.dlis
+84dcd6e60b32fb4483766021972c36c5e920cef1ae8deb7e67573a86c4ecf59f  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/broken-fmt-multiframe.dlis
+941fb5cc6761d8e85db746b8f6c7f5e004cb38e809241d613cd51bba35da861a  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/broken-utf8-ascii.dlis
+5271b482674b5ae20cac634f59f549d9d3c3a95512cfe4df4a5a56fee94ac8cc  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/duplicate-framenos.dlis
+748d02ee1c12b7839c75d14d0f2c7c3c1c7482ac213bb994eae4cfc04055946f  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/duplicate-framenos-same-frames.dlis
+e9c4270afdae0dadb4800a6abf20b1512d7f4395bf91a8552a8f696734a8e92d  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/invalid-dtime.dlis
+7edafbea3d58170812f89c0b46fa93cb5abd1b40a906dd69f74de109998ae3f4  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/missing-framenos.dlis
+439f2e884a62bca30a4e13b04927c7b9999616e53d1eac6455b578f8f81773a0  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/multidimensions-ints-various.dlis
+710eee16a5704d3c41dec2ebf2f6ec108c59b27108563f17d71dd3bc6c4423c0  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/multidimensions-multifdata.dlis
+113c4165a965af01720bd0b88d61eefbab842a4524c58758e709d3a341aa049f  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/multidimensions-validated.dlis
+ad23be8d6b0a67199cbceb0740bba557938a398148a6857c32cd419d6977d68f  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/noform.dlis
+05fa766c4fe2a31ba8eac4c47f38e25e7456042611ab06306177a8c7ad15b801  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/out-of-order-framenos-one-frame.dlis
+946607a21f040fa2c0a3de221d32d0a984715de77a939b6fd83a21464d38f648  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/out-of-order-framenos-two-frames.dlis
+7f8a33522332599537165791ed80ea8737286d62dd62f64ffc63860910b73f23  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/out-of-order-framenos-two-frames-multifdata.dlis
+a92ced8fdf78453064cca418bde90d4c1c3e0735a0d01609cf8d801dc68a7110  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/01-fshort.dlis
+68318339fd26ff723a59c212e9203ebad237542547da62d2d6b951455130d8ae  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/02-fsingl.dlis
+bf5d63bc18258ed3ca82dcd41464ed0c50f9871b5a9f50593de52c2eab40a2c4  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/03-fsing1.dlis
+5145fd201736862cee496c89c4e0c9560c2302009c647308d11694603d6c14c6  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/04-fsing2.dlis
+44232f38d17bd67f48ddb60a19eb41c9c1153bb88eb6cf393a22df90b547a8a0  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/05-isingl.dlis
+c14af74db330356a100956b39d09e6e212f55ee363467d8bdaab0ba1cce05a92  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/06-vsingl.dlis
+a091868c10c5e5358103a9423f2e1a4f2f2b1a50e6d75f0f75826d4f34a608ea  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/07-fdoubl.dlis
+57c2c6c8833890cf7fb85a79277913fb5888d243d0446944cdf9bdbdbbb6adb3  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/08-fdoub1.dlis
+760fa2ef9e02fd5e79e294964cb8f090d25d88251800211ed3cf720f796628ba  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/09-fdoub2.dlis
+342db156e0130cd889ebba7a7ec3c40e1b627a4f850c80a68e1256b98acde94c  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/10-csingl.dlis
+736084c1a361633e54e7e445a8823099965bfa95d4b92d07626e17ede9cf064b  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/11-cdoubl.dlis
+4ba6d631efdb738a55a0a03c0f9a510ae096a30d35b2a0c7e9714cbdaa829b00  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/12-sshort.dlis
+6d1ce75be7c271403ce839f6c892f669ad62b36922f270b2b263defd0d2eea02  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/13-snorm.dlis
+a2f864b424260e912a84a62632400436c7555e31d534271100ed0d17c44cccfc  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/14-slong.dlis
+78396e11d57a571d7e30447370c2739dd172f1e1d9543489693a9e96796b1263  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/15-ushort.dlis
+269b6cf71778c5ecad9b9e5a4a76157114dfb88033511a177c7bdcc6aba36cae  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/16-unorm.dlis
+1e0f8316d25a7dab0ba558b76952e1af746ec4a2aaa5b0534f473fe8c4cbf70b  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/17-ulong.dlis
+d89a6ac5a55f3d91b029835d34605c68dea600fd0f21e094bb892a2ad86b5832  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/18-uvari.dlis
+752afd0a8e4d5aa0f6bfb6afdb9d860496bf61275e13a55ad7290797c44ac91f  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/19-ident.dlis
+83c7ab4271a5fd36407949a93e88b968b484b5cfb5ecf282e2c65481c839a6b9  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/20-ascii.dlis
+4ab3d4296de94ce36716183d24c8d9189dc9e7d1c99bfcb942ffa6af916d6b06  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/21-dtime.dlis
+189bb8f7140b7d4fa070c3309cb4774ae0eea4e71274328b3943e12aa2fb71be  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/22-origin.dlis
+92718319715b5544a4f5213f1eb8719b7c158ce90c6bb11c230a4f846d6276f5  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/23-obname.dlis
+9bd2471979b3607427913bdd2de697d68ae019abd483e001c83212dde812db72  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/24-objref.dlis
+f01f3089d35c533d432fb357f4ada6dee64885c0d4720be3aaed597da7256811  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/25-attref.dlis
+2151ccf0cd173a33da8079f325986d7d5cdea10693d0ec9b6f79f3d722ed9409  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/26-status.dlis
+221ec08109e2facef7a38b1d26a79798fa870d8e9f28994d59ba0a4ef9753f80  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes/27-units.dlis
+6970a90bc61a6bc80871388f51ce76d595b5717aba8a2835153d6e40f83be7ea  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/01-fshort.dlis
+aafa8631e05f4c62635882e8e6475ecae969b29be6aded35df37f2d8de89c89b  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/02-fsingl.dlis
+24aa4ef02c5ae541ded89df1a1e13e99118454110f521452a2fef89c36908d91  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/03-fsing1.dlis
+01e683d2d39f6289b3349738b285c2c7bb853c75b61b6df4a6d421f10d21b415  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/04-fsing2.dlis
+9386451f398ba6bdb27c18eb62229bc549c045c62972f324bdbf2ab4f0aa9e67  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/05-isingl.dlis
+30d84726ad52c1bd22a125c30cab52c06560cab91960fb8cb1a888259c40b070  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/06-vsingl.dlis
+9b0c4a9d595113bd65d7862a659e90563f18d2e221745c19c061c93db20623f7  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/07-fdoubl.dlis
+ed20785e309ea4766ab37a9420b3a9ebe94d5343b7dc5f9681f5672b8d10ec44  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/08-fdoub1.dlis
+18dda3a738e560bbda8a8a7f1d1241df372c0834a6c6777130fa6b35dd28b84a  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/09-fdoub2.dlis
+5316b072abde2dd6109172cf99af925f25593023614e57583993d82775663684  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/10-csingl.dlis
+0be35debac16ac63ddc2134e2c3618246c73c5ba052de045cc5bb3d7acb84d5b  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/11-cdoubl.dlis
+c2a68d29b88a80d739075cba721b062f7da2526e80354435d875ec2700ed160b  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/12-sshort.dlis
+784accc66ba8d9f3f3a58ea98f83ac264d80e643e65165c69c0ff8756a2ef1db  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/13-snorm.dlis
+6c92d58bcc48055b98e7ff4ab6523fcea12199b7c7ffa9f17c545a91ab1be074  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/14-slong.dlis
+c73b1d05afb5c786d34db18bb1a3661267c87297ee33e5e77da47576c2f873f9  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/15-ushort.dlis
+78a151e5c978db27550de428e9c7c915f6a4debd01c4b8758a521d8f0bc27e7d  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/16-unorm.dlis
+477e40bfd12e47a6ea922eff7a1c9a35a4548b149c84edfd696b1e6a873858b6  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/17-ulong.dlis
+99823ce99b861d3f51917345ae041f3d06ca69081a28f8297506540dfc22be89  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/18-uvari.dlis
+14e59141af2874b90312f9fb3ee9b16c549b0cd88e1cc1963ccccf5cb1102141  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/19-ident.dlis
+2b0e41175dd16a1f7f6c9716774b986862e136392cb373dcbb93220b390cfa79  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/20-ascii.dlis
+c5c542d5dacfcd0deac7333e66acf5f065a42d04100c9adc6753c76e868997b3  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/21-dtime.dlis
+dc31d407afe2666fb25993f3ab05e6cd08257c720cd1a91084782a681d72b6e0  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/22-origin.dlis
+c6ba11ed801a8dbc21ab59d98f74fc250f85256c2d22df7bf1ecb760881bff3c  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/23-obname.dlis
+f4b3608202f551b2802b4d6b8c72d535f2a3ccfa3f81478a775468286bd49389  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/24-objref.dlis
+0a2bd373f0cbb3b9025ba06abea0987dce6c516817404fc4e86620dadfd19a27  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/25-attref.dlis
+60b3d80d03fd27ffb113cf78167540f22e7264fd98a31bb1617dfd68a2544f51  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/26-status.dlis
+1476412134d509e42d3378ad6493fc2f5dd06219b945b76224c763c36453c595  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/reprcodes-x2/27-units.dlis
+397af62e3523f9eae0bc5a8016ac48044a65608300aaf9f02b7d5235947c50d3  archivos_dlis/dlisio-pruebas/data/chap4-7/iflr/various-fdata-in-one-iflr.dlis
+a5c3b543721d269a39073b3c2cb9db7e8c8445ff5ffe67fd6a82707091c75996  archivos_dlis/dlisio-pruebas/data/chap4-7/invalid-date-in-origin.dlis
+a3773fa5475adc01fcb3cf33a8d8c84c8f60ddc74350d562ce062c310aae0bd5  archivos_dlis/dlisio-pruebas/data/chap4-7/many-logical-files.dlis
+dfdc98af2e0ef86453264a9ad26265893cd191c6c6814bc15618331c0fccc6f9  archivos_dlis/dlisio-pruebas/data/chap4-7/many-logical-files-error-in-last.dlis
+e5fecd23c75af7fb402dd26cc3e2df45754a5ac97a89adc7bdbdad58867846af  archivos_dlis/dlisio-pruebas/data/chap4-7/many-logical-files-same-object.dlis
+1885b76349032c982c2c9ecfc55f901d5f3552495a443c239b35f9107431b525  archivos_dlis/dlisio-pruebas/data/chap4-7/many-logical-files-unnamed-fileheader.dlis
+155c347d5ac2a64082312fd9a4e8d8922ca28bde20123c602018eb58d9c29d9b  archivos_dlis/dlisio-pruebas/data/tif/irregular/misalignment.dlis
+e24c3074a8c766fc2c332ee7e67dec1d4c493121805ce7616bf503d2bb566117  archivos_dlis/dlisio-pruebas/data/tif/irregular/padding.dlis
+f9fe7ccd5e9ae27db1d2ea2038d163f47970c5951ecc6ebc36837681d7a80251  archivos_dlis/dlisio-pruebas/data/tif/irregular/suls.dlis
+a0740da02205a5255fb8c5f225db3459e11e6ae8107ebeea760e4adf29c44b94  archivos_dlis/dlisio-pruebas/data/tif/irregular/suls-file-TM.dlis
+761ce46dd4aa2e25fd5a5b1cf539e366a9caa769c8482b36edf792709e8553f9  archivos_dlis/dlisio-pruebas/data/tif/layout/ends-on-FF-01.dlis
+9c5bbbdf58264477f2340230be858eb7d94ac520f73a2ef1cc686a0b6e115a29  archivos_dlis/dlisio-pruebas/data/tif/layout/fdata-aligned.dlis
+cdf3a2b8d9d047996006e2e53bb98c8d94beef799017b9479836dbeea4b10c11  archivos_dlis/dlisio-pruebas/data/tif/layout/fdata-disaligned.dlis
+e330237926fa37e9a16b77eb811a9b5e0698aa4b185c9ee7679764a75af15dc7  archivos_dlis/dlisio-pruebas/data/tif/layout/LR-aligned.dlis
+285ca9c9578e667d7a3dfe75a7e4c1770f80864e9e7a6614a9ecd3b4ffbeccb3  archivos_dlis/dlisio-pruebas/data/tif/layout/LR-disaligned.dlis
+20c0d9edbbe0b8db4bdeb157a1572cf9b4fc4ebbf04309cc496300e8c76e3894  archivos_dlis/dlisio-pruebas/data/tif/layout/TM-contains-FF-01.dlis
+c081d796e1efefc9c55cf702c27716fb4860e5d8b7db1afaeff1d25c371c8936  archivos_dlis/dlisio-pruebas/data/tif/layout/truncated-after-header.dlis
+3a01be851cbc608182a980d0741395b3a4eb84834d86edf12d4200129a9f003a  archivos_dlis/dlisio-pruebas/data/tif/layout/truncated-in-data.dlis
+22a02963d29e2f2b3e7add93dbdd101ff850f2e9b9bf21b227681e8c62b4d0f4  archivos_dlis/dlisio-pruebas/data/tif/layout/truncated-in-header.dlis
+ec73587cdbec4a5d0e319ee2959d43411abb1c2c17c4351eeeacce6904be0076  archivos_dlis/dlisio-pruebas/data/tif/templates/1.dlis
+5605105a4a4a76a1bb831d9eb51d82bbf84991a538a0848a3b27d25502418684  archivos_dlis/dlisio-pruebas/data/tif/templates/2.dlis
+486eddcac292a094d38c92af36a49179176d901079cf21b9192cac36cedfec0c  archivos_dlis/dlisio-pruebas/data/tif/templates/3.dlis
+f71e555af19b21de6826925080b02c29a8080223cf7ad463b07e119335a418f0  archivos_dlis/dlisio-pruebas/data/tif/templates/4.dlis
+9dec4b08b2ab2512480b0e1725ac85a189664a2040fdec84dc3af424bc6e7b00  archivos_dlis/dlisio-pruebas/data/tif/templates/5.dlis
+2760232fc24776d7d4248745f010519e955c6442c8c49e049c083d3e930d93fb  archivos_dlis/dlisio-pruebas/data/tif/templates/6.dlis
+6c430a60bfd17011e320ea40fa69848c181da8e35d800726ebc28fea22a62d7e  archivos_dlis/dlisio-pruebas/data/tif/templates/7.dlis
+16bf603b8e58c5d3a1f39345bf4ebadabdd2f5e6ccdbad9f52eb6cb09a691772  archivos_dlis/dlisio-pruebas/data/tif/templates/8.dlis
+8cc3c6feda854e583ecd9b89c5090038db7f423be6ac222d838d68c9ccba44e5  archivos_dlis/dlisio-pruebas/data/tif/templates/9.dlis
+3aa1afafce3d6cc59464f6d4e6f8ae08aa53668de29d92f88844d7dccf4cdc8d  archivos_dlis/dlisio-pruebas/data/tif/templates/inconsistency.dlis
+08f2c509b3b3fbf58137232f82dd5dc9c551144b01b82c10e15f2b167b81e6b3  archivos_dlis/fallon-forge-21-31/Ormat_Forge21-31_8.5inchsection/Ormat_Forge 21-31_8.5 inch section/PT Survey/DLIS/Forge_21-31_Temp_Pressure_Survey_ConCu_R04_L002Down_Downlog.dlis
+72d3c3a484ea0f41c3f1d432a46014fd32561ae131c531d199f211a601c38cc0  archivos_dlis/fallon-forge-21-31/Ormat_Forge21-31_8.5inchsection/Ormat_Forge 21-31_8.5 inch section/PT Survey/DLIS/Forge_21-31_Temp_Pressure_Survey_ConCu_R04_L004Up_Uplog.dlis
+3982e4f0169d8620141e8b507b27015abc94f45786042db027a634e3f50b48d9  archivos_dlis/fallon-forge-21-31/Ormat_Forge21-31_8.5inchsection/Ormat_Forge 21-31_8.5 inch section/PT Survey/DLIS/Forge_21-31_Temp_Pressure_Survey_ConCu_R04_Sta001_station_8120.dlis
+a3b905fc67d65ee2ac9e2507db4c6c9573a9662a4b6e0397721ec09e3bf5524c  archivos_dlis/fallon-forge-21-31/Ormat_Forge21-31_8.5inchsection/Ormat_Forge 21-31_8.5 inch section/Triple Combo/DLIS/DM9E-00185_Ormat_Carson_Forge-21-31_TCOM_ConCu_R02_L002Up.dlis
+581f186f2a099f1a65cc6b0bf3f9640b1c0891f88139b3c531bfd8e24958c72c  archivos_dlis/utah-forge-16a-78-32/16A(78)-32 Schlumberger/Wireline Field Data/Dec 2 Logging TD at 7085 feet/UnivUtah_Forge-16A-78-32_R3A_USIT_Main_.dlis
+3fc23f2f98cb9ec633fac5937d7d7ce8d64773b92a79a23de3316cf6200c697f  archivos_dlis/utah-forge-58-32/58-32_FMI_DLIS_XML_2/University_of_Utah_MU_ESW1_FMI_HD_7440_7550ft_Run2.dlis
+f37c1477ad2b87ec5ae1735f9c461d695428187e4788f6d63634d546347c3162  archivos_dlis/utah-forge-58-32/SchlumbergerData/LOGS/DLIS_XML_ProcessedImages/University_of_Utah_MU-ESW1_FMI-HD_7390-7527ft_Run3.dlis
+be2f60dd6477024ea3b01271e2716c1f578e3069befde3857196b20bec6ef823  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-10/02.LWD_EWL/WLC_RAW_GR-REMP_MWD_1.DLIS
+9ca726ee3204b6f40de614393b49c12b1cfbc03b1fd1d768322bcc7b01dcde51  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/01.MUD_LOG/MUD_LOG_2.DLIS
+3a16c66caba51cb7f8c41e80ca8c7d727501f8a1e0d95f2a8fc3f14a2a2c00d9  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/02.LWD_EWL/WLC_RAW_BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_1.DLIS
+36964c7c1c722d9bd201af409a7fedd9c204647a5a047f668ea149d1504aaedd  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/02.LWD_EWL/WL_RAW_AAC-BHPR-GR-MECH-REMP_MWD_1.DLIS
+486eb9c8b6bfd3ef41e1899bcfca33d721339bed9f3f64ba4aa38a65473eddb6  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/02.LWD_EWL/WL_RAW_AAC_MWD_1.DLIS
+7b063de52e13fb003af79c94c2a48e2e6f7afcb830a6553f0f3fef331bc09013  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/02.LWD_EWL/WL_RAW_BHPR-CAL-DEN-GR-MECH-NEU-NMR-REMP_MWD_1.DLIS
+dd338ed164292f364643db838ead51d29ae32425ac2703b9e18ef6d8612a15db  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/02.LWD_EWL/WL_RAW_BHPR-CAL-DEN-GR-MECH-NEU-NMR-REMP_MWD_2.DLIS
+03a6a1d3fc993d350787b2bebcbecf6d5fdc491751fd4afad78f56394dc79a6b  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/02.LWD_EWL/WL_RAW_BHPR-GR-MECH-REMP_MWD_1.DLIS
+a3bc11ec6084ac99b0516ec974ce2e105a408a8afb9b664283327b4562102fab  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/02.LWD_EWL/WL_RAW_BHPR-GR-MECH-REMP_MWD_2.DLIS
+132dbf408d1cb99870a33e9a3f7f8b69f9529f3dd8a52bdb1861f5746f6a2dc7  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/02.LWD_EWL/WL_RAW_NMR_MWD_1.DLIS
+33957fc79cd272adff6a5dbac31fa3820e0735e29f7d25d792bae0e9032a28b8  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/02.LWD_EWL/WL_RAW_NMR_MWD_2.DLIS
+d0771c585a66ea7f604c9825fc2886241029aaea551be401849c303575208f78  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/04.COMPOSITE/WLC_COMPOSITE_1.DLIS
+b51afdd7bac02d50e5efa093a4b92fb1ef4ef016f67bbc06a0dc991d3fd48148  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1/04.COMPOSITE/WLC_PETROPHYSICAL_COMPOSITE_1.DLIS
+a300362702fdefbe6102d9da6c716f3b65e0797f4d456f23f6aa2681c3f749e5  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/01.MUD_LOG/MUD_LOG_1.DLIS
+5ab3a9bf8846f1e3abfb1d03fff3a07bd0c9f9a5b39b2999c4e64b0eae4ac233  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/02.LWD_EWL/WLC_RAW_AAC-BHPR-CAL-DEN-GR-MECH-NEU-NMR-REMP_MWD_1.DLIS
+9807ffdf34e106c0ffe2bb6df1e441eb645cc7341a06fa0b2c09a06d2b3ed74f  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/02.LWD_EWL/WL_RAW_BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_1.DLIS
+42b942904c5c11d7c71aa1442343571ea3e3cb4b61caf2c5eeaf6a307bd28f5d  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/02.LWD_EWL/WL_RAW_BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_2.DLIS
+44058248d9551c1312acba88c5201ed8c5e2f8854df51153196c043081b77d6e  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/02.LWD_EWL/WL_RAW_BHPR-GR-MECH-REMP_MWD_1.DLIS
+444715bfd6eae57acc3aa8b1e415c0003045ffabad6825322bb8db49d97c9213  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/02.LWD_EWL/WL_RAW_BHPR-GR-MECH-REMP_MWD_2.DLIS
+770681dce2d191132cb10a7f2c556a988a314f18e3be82b1571293e6aae0a1d1  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/04.COMPOSITE/WLC_COMPOSITE_1.DLIS
+2add3b80cfb7970230d19831193d3ec56503ef66bb22eaa1d96bb61e560848b5  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/04.COMPOSITE/WLC_PETROPHYSICAL_COMPOSITE_1.DLIS
+e8bb4ff592280950e0270836fd26e469d10d58f12a677fa4509260937e80f265  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_10.DLIS
+00bee863f8dfd32b4836e35565b22f4c828b53687ba2dea8da4499ad884288a1  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_11.DLIS
+b5593cb680ee333bec8e23894dc7ba81af6f4b7e321a4d5b63f68f649c88717f  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_12.DLIS
+26019fbeb6260693f04a040b361ca7245e28aed90ddb7c2d1291f7eff1c8ce8e  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_13.DLIS
+a27dc9bce78bb8428dcc30b58b44aba86ad989d8fa3fd86edc7afaef27714b46  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_14.DLIS
+e08c24764126aa8f4a46446d520d87b8c10d6702d48174d6e7f154eaf523c715  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_15.DLIS
+a054bbdc302fc7fd9f24a000d8d314970c9f2eafcb22145b77ea566713d13150  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_16.DLIS
+1c43d051f80adfde34b97eab60c339cd09a7209bf2b61b0e57b9b7d60ed16540  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_17.DLIS
+b085d646969647c4db9757bfcb1577f9b069a5ca176fb8d84995f335769e0e5d  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_1.DLIS
+ff8340fcd8d39081e6ae29da6346a70c9ac868171c0c739ec4732313897275bc  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_2.DLIS
+a2daa3596e4815ef1649e98e9744e184b3879de0636d779f54d5b2ada7757478  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_3.DLIS
+f48c6a4be3d3c5c614ea5d0a4c55a66eb8ff39532a9eb87e40a705ad77f45869  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_4.DLIS
+fa57b9f62cdc4d70fe1c7738952bc5e341413a29b3e1fe32ee02fec5189c0c38  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_5.DLIS
+ad6aad7ac728d4977e248313efd00ae94b367e46c3e10bf7335f880c897a6692  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_6.DLIS
+e82f278673e5fff4706e95d264ee12bd9adcab1edc93f713bc9e436977d0f6a6  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_7.DLIS
+05f20d8fba77f27d0e564a65a25c334985860ebec84dcc431b9bf768529fe5fc  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-11 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2015-10-27_8.DLIS
+70f1f73f62b3182d7e6b3d4ff73acca69213ec0f44b919b282c79ca1c648f6f0  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 A/01.MUD_LOG/MUD_LOG_2.DLIS
+a6e1b435e5793cbef28d63f59ab0c4dbc1cbc3f71c5c51a22b90d5ef05052239  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 A/02.LWD_EWL/WLC_RAW_AAC-BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_1.DLIS
+3f2f9d6dd0d4e67124fedea294c16629e39dfbafea51ed77df2d227a4cac6696  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 A/02.LWD_EWL/WL_RAW_AAC-BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_1.DLIS
+7e5de410524f5d8e29f9824d946cb7e73b9391e3ce6953164b7a5fdd8e153e35  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 A/02.LWD_EWL/WL_RAW_AAC-BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_2.DLIS
+277520d15602bd44dead9d15ddf72451aa3f62a9fd50fd959dece4c0c4493481  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 A/02.LWD_EWL/WL_RAW_AAC_MWD_1.DLIS
+28b9a8c8ec23ad743d510fe05756254e1bb35ddaf47c532da34dacfe8afce2f2  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 A/02.LWD_EWL/WL_RAW_AAC_MWD_2.DLIS
+57c856a2e77a07e19eaeaca24390df15834d5d4a511133417753466b91d06e03  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 A/04.COMPOSITE/WLC_COMPOSITE_1.DLIS
+17f8dd59039026abdf4cecf6259127c4ac54505b9502b55d6170148a7848e575  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 A/04.COMPOSITE/WLC_PETROPHYSICAL_COMPOSITE_1.DLIS
+1cd93e5de72b1f05e31e786830bd5c39eb645663e44923a729bc1b24efcd8069  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/01.MUD_LOG/MUD_LOG_2.DLIS
+556736398a6bd0def2a0cfade59f6c4dc366573667a3ecd7ade3d096bf13a392  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/02.LWD_EWL/WLC_RAW_AAC-BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_1.DLIS
+70633b654271c7eee61a8e7065339930692164bde24aaf3188d0e8c01eabaf04  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/02.LWD_EWL/WL_RAW_AAC-BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_1.DLIS
+76009adcb120eee5d66361814354e6ef9566770dcb1ce1a35c45bdf8565a4e5f  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/02.LWD_EWL/WL_RAW_AAC-BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_2.DLIS
+97d2fdaf8cc172c83450d8ec6cc69f1baf88da3a09f564ce8ff16408702aa4f0  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/02.LWD_EWL/WL_RAW_AAC_MWD_1.DLIS
+7598dd34d2ce923574fc3b45763a7602b6cb4a6f034af3b7e85bc3fb515a7462  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/02.LWD_EWL/WL_RAW_AAC_MWD_2.DLIS
+ab7a7f5df349981ecc427481aa7f50cdd61eb39d93ed24a8e1fd3dca4831c6ae  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/02.LWD_EWL/WL_RAW_AAC_MWD_3.DLIS
+f333ca179abd5f52a45f4d75d7c0166076c90be60322274037aebec8f93ae58e  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/02.LWD_EWL/WL_RAW_AAC_MWD_4.DLIS
+d075a7ba7c409cc931c85bce196e2a6bea514bb53b15a3d00ae000e68e29a705  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/02.LWD_EWL/WL_RAW_BHPR-GR-MECH-REMP_MWD_1.DLIS
+1ea9dd201589ad756ae31a55c9bfe4827e2ea15913fc4b9bb6e70dcf6ceb9c1d  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/04.COMPOSITE/WLC_COMPOSITE_1.DLIS
+fe8ccc2961a618ab029c02c7923c9225877c1db2907d757d2703755ef75fc424  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/04.COMPOSITE/WLC_PETROPHYSICAL_COMPOSITE_1.DLIS
+d6f11de363ee2d9c7b66e75fa9d73af827f82f6ade1f76386d758b0278598151  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL_2014-01-28_1.DLIS
+c99549341162f66e1ce386063d9466d43e63c7b7a57ed513b0facb2312cc9def  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL_2014-01-28_2.DLIS
+4720aab84608fd66af37a6cd25b2ed12cca6bbeea35f48ce95e8e52d226a482a  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL_2014-01-29_1.DLIS
+82377e70075007ae747a71a4215f8de3e3c167fe0ae32055db0e079380ecf833  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL_2014-01-29_2.DLIS
+8aac5eeb76f6f6c0209a1ec96b6b73298875d45593670b4c103834ee260c274c  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2013-09-30_1.DLIS
+49902c7b0dca68b01afca858ff8685d66258c736f3a1ed3c01814f4f22911ef4  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2013-09-30_2.DLIS
+3f8eaeacc49896c8cc78a55da56326c19974592b0819606ec3fdd06333607f9f  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2013-09-30_3.DLIS
+6fcc7f4bb7914e56d7785fab6849d40ef15e3a07103f6d5b7093bf3aae7191d4  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2013-09-30_4.DLIS
+4d49eed431e63499e7d26e65336fe157f96acc8ad42b8a567d71896a042c7918  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2013-09-30_5.DLIS
+b724407d72e69cc5cca095fd13634bf646172f84036f2f556d46bcd0ec69ebbe  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2013-09-30_6.DLIS
+00a3a5ef8cfcea10e51bdfd0b3d4267b96fe6754313cdddecc5012d9849323c9  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2013-09-30_7.DLIS
+7ec59cafc32eb9d719d4c849e98cdca58212383734f642282da9192bb048ac2f  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2013-09-30_8.DLIS
+290c047718078dd9252c76caa63cca71758467db8f9972fb80e9c6f6e0e4fa28  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2013-09-30_9.DLIS
+b27b5261325045657b189fa09b2a47bdb3bd39cc47d9b453572e902f4de150d8  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2013-12-22_1.DLIS
+2a6bac44545ef9c7b3657822e971897b1468fd0498a2a1d8f9cd44e3849c826c  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2013-12-22_2.DLIS
+b13ab25b7daf12ac15c0c805b6d7e2db28132ea9853c5a73e900e08bc0410090  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2013-12-22_3.DLIS
+8a74785fc50a859e06e585581708f0cc200a63661b62374cd86d7c24c97fcec1  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2013-12-22_4.DLIS
+1651528cac864411be8e59ff4121fe75be14d36e17193ceebec98a78eb353f53  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2013-12-22_5.DLIS
+0971604e15c7b232d7cd65daabd5c72dd6e39bf51b9fc5e3c5bdfd886c7863b9  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2013-12-22_6.DLIS
+d78a686cb44820ba16716c44fc8bd7b2f1365c621554ca75879d2f08513ebedc  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2013-12-22_7.DLIS
+764498935d70a11474fdf4b51abe62ead649a86ad3869724193590269cb0637e  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2013-12-22_8.DLIS
+5ceda3a31dc95c25c75529444e2299fc1cf978f1e70881a79008f1d91d2eed8d  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PLUG_2014-01-26_1.DLIS
+0c8ef72bc92056155ac83086ddbfb2f00e8dbe781f72142d3bbb0677bc364d06  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PLUG_2014-01-26_2.DLIS
+5c905a2e8516cfd5dad82b190f9c1b1efb01e6d3c8c494ca9c108097a293a8ae  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 B/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PLUG_2014-01-26_3.DLIS
+1fc6769e059dae67c26af5a0e93c25f938e566dc41367635e903e694a8528e5b  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/01.MUD_LOG/MUD_LOG_1.DLIS
+405f951ebf9b443659514aaacc9b214b8f81bb4af2bd6ef4f826778dcc177358  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/02.LWD_EWL/WLC_RAW_BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_1.DLIS
+8f17483f5a30cdfa230e26bf6f06f63acd4668907cd53c7182008fbf9d3eb0c1  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/02.LWD_EWL/WL_RAW_BHPR-CAL-DEN-GR-MECH-NEU-REMP_MWD_1.DLIS
+769578e689136fdc7f4f05f93314362e011d64d713f1b13a23b234d78e2f353c  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/02.LWD_EWL/WL_RAW_BHPR-GR-MECH-REMP_MWD_1.DLIS
+56abe95de4a73a147abebc1185a48d8d6ea1cf285ab879bd20f8abf6d4f581a7  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/02.LWD_EWL/WL_RAW_BHPR-GR-MECH-REMP_MWD_2.DLIS
+04dce97d4fe84f5b63827ac6f013a890539dd9827fb2598dd0e07f1378e04708  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/04.COMPOSITE/WLC_COMPOSITE_1.DLIS
+9c8f2046183284f47c0e615f72a8884ffc0eb6f770185667f532fe009ed03460  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/04.COMPOSITE/WLC_PETROPHYSICAL_COMPOSITE_1.DLIS
+16a40b33cd63446c2ce7390cb5bc43d63644a0d9e9db38f1ebb5c61ecea8788a  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_10.DLIS
+7cb8a3a6b7e4e27362059c998af35ddbe62d6d3e6ea7c8d83e6929981e14076c  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_11.DLIS
+bc84a0a4998835ab3a132d091b911df891a1073ea93b9267b8227dbb4d3e1d21  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_12.DLIS
+be7ef7c6cec3018c909f1cea9e92f67ab3573b01ac848d573176995c64828de6  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_13.DLIS
+24dff3331adde82b0734ad99cf61ed90e77279deffe6e1be77c033be9ebd3e37  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_14.DLIS
+6dc253fcde2cdd70dedb8dcfb81c51b40407da7424e86f7067cb3355a882618f  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_15.DLIS
+0a205a19fc66bdcb6ad1b57e1d3bd474ab05e13409dcc08e31bb176b6418bbc0  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_1.DLIS
+2704ad450805315c0beaea532cfd795193600bd79164c4590ee6412be812218e  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_2.DLIS
+812cc463ab65f3bc8cf08f7fa44531a9e823c1a9c917d16103aa49585e7a54b7  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_3.DLIS
+7d50e28be8dcd435553e7fb4d85943bb5dcac890722df7229cd1f0a6b4cafb05  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_4.DLIS
+6ec1bef5a40744a45bc8dc7374ff073b69683900c70bc4bc19432bb405303559  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_5.DLIS
+5acdcc8503ecd1d894d88b030c470f746b8006a31028445a700637416f308f47  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_6.DLIS
+bc84a0a4998835ab3a132d091b911df891a1073ea93b9267b8227dbb4d3e1d21  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_7.DLIS
+7a6f298e086514af7b9eb974aa5bbb70128a75fb684043ad0c1459e0f7f6e39d  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_8.DLIS
+913b89e6d7ff06c8edcd562d5e12abbcfbbf2ee76ee41004d8935a60cfc3bdf6  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CAL-CCL-ELEM-FLOW-GR_2014-11-28_9.DLIS
+00be2bfc9885bb0666918ca486fc4eb09d3575755401af55e622935935a22f90  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2014-04-09_1.DLIS
+0f63a278ccbc65b8e608efdc395ca83a6112cc94b71f16779ef746806fddd013  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2014-04-09_2.DLIS
+b468083778a0d63018d20c65ddca40f7c24b8671e10a1e968327f2860f81ba53  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2014-04-09_3.DLIS
+e47beaf7deaf2942f70a739d71dd9a481f732cdfc35c29e77cba32906bf92d5b  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-GR-PERF_2014-04-09_4.DLIS
+1fde3b8d3a87efb7ab9bf3933f5d9d14a91f7e7dd990f4581eb3c9f2bd65aeda  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_10.DLIS
+ecd81a4c1e02ab5fa6cdfeb1cc43bb5ee41f01be82dad902a4f5004b39ad2b52  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_11.DLIS
+51b19d2c6de23d96296aa44d0826cbd628b3a1546b6f2faab72cffe6c9b947d8  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_12.DLIS
+025e47616f4258dfef78362d33ff4dbacd34c716b9c24abd9ec5e30672ad22e3  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_13.DLIS
+4559974c6476313942946c9676dbdd905154dc86922479257cc9691dfeb6690c  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_14.DLIS
+f37ce4725daf212c9ec1e871e321614c0d9c5c52866e24910b35931f79db37b4  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_15.DLIS
+fdcebeae04218e4973cba60794f35e14d9197aea2e4a3d4510b78864ac955edf  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_16.DLIS
+7d10ce6fc62928fc49ddd6bfbfe2b71ced7029f8004a5ee35c552633688d7dde  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_17.DLIS
+174e1c10cc2bbf2257254df2ac1c76fc9b7f489c9421c45e51c82cdf365bfd42  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_18.DLIS
+eccfd37a89c105360bf8776e0c3ebf52dc8e1ee7f50d3c170dc9a0d02d97a6c4  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_19.DLIS
+b418869f76d663cc9a571162ce9de4cf906e7210d268b61946e9169c8b6aa6c7  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_1.DLIS
+9ec469370b979122353b024063b7a43a7deb1d8a90254c72ac66c63b3b5e5815  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_20.DLIS
+1e085449e9af868a4f4012c1261aad7b28ee6d03daa8a11cb2d29829338dafdf  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_21.DLIS
+da45336583f022182c2c1cc32553c66f9ae9d429c909762eaffe117d37db97ee  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_22.DLIS
+e28ee7750d66f5fee859aac8f1eceb44bac0be6e4cd794378441706dab18a248  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_23.DLIS
+95ca9afc11c0c66938dd135019c4bbe79d80f5068192188e2bf939924b4c505c  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_24.DLIS
+18eb3ec64dc4354159ec49ac7a00bc28e0f87b5ed8b407227ba3ad071a2b9e1f  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_2.DLIS
+efd471e6393e1259ff9e52ec0b7eb8e2bcca93939fbcb9fae9b59a3644a92732  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_3.DLIS
+a8ed79b6a714f3dfcaa5ae681d5e4d9691ab3f2f2f83966123df383fb3cd996b  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_4.DLIS
+baab862349d2f4007c9d68ade6ca7ccd8a4778ddaa4bb2a9e838b7f5bf20cccf  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_5.DLIS
+4b73d1903845b353d05d37c7d4b08ee27089905023e937e3a6898cd4d98143fa  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_6.DLIS
+ab60d76fda5e3d925169e892ae5a07e7cb0e32ad282d2964dc14d86e42d33d66  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_7.DLIS
+f5f2c37f75e5291979c02a57fc616a6f521998c87a417a5022b4d5aae6d6f2ac  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_8.DLIS
+6db8fa48313246cfbbe8a8fae5833de7e79d712ba9fe91baab5593dc2c5d3986  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2014-04-09_9.DLIS
+5be845fba386c2df2ebdd44d4f87e0746eafb3efa2789caac78f5727fe8670bc  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2016-06-18_1.DLIS
+64393de49cff320a45017547aa9761af732e1e3da2b8b8ecd3964e85942304a2  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2016-06-18_2.DLIS
+9c0bdcbe3b427a138b56431b24a4ae6b28409b7c9a826b75244b914a334a0bc3  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2016-06-19_1.DLIS
+86591cb723aa0d24d28e0b4bc20398955c31da4e3f9678758f02dd8e3fec6756  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PERF_2016-06-19_2.DLIS
+e77eadf9933397b505b6956a1e621e37f25d4c31ea32d7fa0b5d45f4a56cc8b2  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PLUG_2016-06-19_1.DLIS
+af27840af387346e5cc9f21385b207028ddda7f856c332ab8f8544e6afe53696  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PLUG_2016-06-19_2.DLIS
+f0f1ce40d629399c9291eb1aa3def4bd5961da75b4169c4ab6ade1ca20386981  archivos_dlis/volve/Well_logs_pr_WELL/15_9-F-1 C/10.PRODUCTION LOGS/RAW/WL_RAW_PROD_CCL-PLUG_2016-06-19_3.DLIS
+32fee639a4ec0f7fb4edb0ab56f3aee023f71cf33791f1a2dc23e5aa7e8a3a3e  archivos_dlis/iodp-exp390-u1557d/390-U1557D_TripleCombo_011PUP.DLIS

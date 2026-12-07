@@ -1,0 +1,61 @@
+# Binarios, paquetes y artefactos locales
+/target/
+/dist/
+/paquetes/
+/exports/
+/auditorias/
+*.log
+*.tmp
+*.swp
+
+# Datos de pozos: no se publican sin derechos confirmados.
+# El corpus pesa ~1,9 GB y tiene licencias distintas.
+*.dlis
+*.DLIS
+*.lis
+*.LIS
+*.las
+*.LAS
+/archivos_dlis/*
+!/archivos_dlis/README.md
+!/archivos_dlis/_procedencia/
+!/archivos_dlis/_procedencia/**
+
+# Archivos comprimidos de datos o paquetes
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Secretos y credenciales
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.ssh/
+.aws/
+.netrc
+credentials*
+
+# Sistema operativo e IDE
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+.vscode/
+.idea/
+*.iml
+
+# Python y entornos locales
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Nota: las capturas de docs/ no se ignoran automáticamente.
+# Antes de publicar, revisa si muestran el DLIS original del semillero,
+# Volve u otro dato sin derechos de redistribución confirmados.

@@ -1,0 +1,107 @@
+name: Construir y empaquetar binarios
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  construir:
+    name: ${{ matrix.artifact }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: visor-dlis-linux-x86_64
+            binary: target/release/visor-dlis
+          - os: windows-2022
+            artifact: visor-dlis-windows-x86_64
+            binary: target/release/visor-dlis.exe
+          - os: macos-15
+            artifact: visor-dlis-macos-arm64
+            binary: target/release/visor-dlis
+          - os: macos-15-intel
+            artifact: visor-dlis-macos-x86_64
+            binary: target/release/visor-dlis
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Rust 1.95
+        uses: dtolnay/rust-toolchain@1.95.0
+
+      - name: Dependencias de Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libxi-dev \
+            libxcursor-dev libxrandr-dev libxinerama-dev libxcb1-dev \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libwayland-dev
+
+      - name: Compilar
+        run: cargo build --release --locked --bin visor-dlis
+
+      - name: Pruebas sin interfaz
+        run: cargo test --release --locked --no-default-features --all-targets
+
+      - name: Pruebas unitarias de escritorio (sin abrir ventana)
+        run: cargo test --release --locked --bin visor-dlis
+
+      # El empaquetado y la verificación no ejecutan la interfaz gráfica:
+      # solo comprueban el ELF, los checksums y el contenido del tar.gz.
+      - name: Empaquetar y verificar Linux
+        if: runner.os == 'Linux'
+        run: |
+          set -eu
+          ./scripts/empaquetar-linux.sh "$RUNNER_TEMP/paquetes"
+          ./scripts/verificar-paquete.sh "$RUNNER_TEMP/paquetes/visor-dlis-"*.tar.gz
+
+      - name: Generar SBOM (Linux)
+        if: runner.os == 'Linux'
+        run: ./scripts/sbom.sh "$RUNNER_TEMP/sbom"
+
+      - name: Preparar binario y checksum (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/paquetes"
+          cp "${{ matrix.binary }}" "$RUNNER_TEMP/paquetes/${{ matrix.artifact }}"
+          (
+            cd "$RUNNER_TEMP/paquetes"
+            shasum -a 256 "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
+          )
+
+      - name: Preparar binario y checksum (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/paquetes" | Out-Null
+          $destino = "$env:RUNNER_TEMP/paquetes/${{ matrix.artifact }}.exe"
+          Copy-Item "${{ matrix.binary }}" $destino
+          $hash = (Get-FileHash $destino -Algorithm SHA256).Hash.ToLower()
+          "$hash  ${{ matrix.artifact }}.exe" |
+            Set-Content -Encoding ascii "${destino}.sha256"
+
+      - name: Subir paquete y checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}-paquete
+          path: ${{ runner.temp }}/paquetes
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Subir SBOM
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visor-dlis-sbom-linux-x86_64
+          path: ${{ runner.temp }}/sbom
+          if-no-files-found: error
+          retention-days: 14

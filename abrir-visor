@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+project_dir=$(CDPATH="" cd -- "$(dirname -- "$0")" && pwd)
+runtime="$project_dir/target/desktop-runtime"
+binary="$project_dir/target/release/visor-dlis"
+
+if [ -d "$runtime" ]; then
+    export LD_LIBRARY_PATH="$runtime/lib/aarch64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export __EGL_VENDOR_LIBRARY_FILENAMES="$runtime/share/glvnd/egl_vendor.d/50_mesa.json"
+    unset WAYLAND_DISPLAY
+fi
+
+if [ "$#" -eq 0 ]; then
+    cd "$project_dir"
+fi
+
+exec "$binary" "$@"

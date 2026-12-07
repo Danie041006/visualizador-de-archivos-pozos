@@ -1,0 +1,2 @@
+dlisio==1.0.5
+remotezip==0.12.6

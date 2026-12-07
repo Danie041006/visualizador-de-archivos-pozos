@@ -1,0 +1,42 @@
+{
+  "original": {
+    "fuente": "Archivo de trabajo del semillero, suministrado para el caso de aceptación",
+    "url": "archivo local; procedencia externa por confirmar",
+    "licencia": "No redistribuir sin autorización del proveedor"
+  },
+  "dlisio-pruebas": {
+    "fuente": "Equinor/dlisio, datos de prueba del lector RP66 v1",
+    "url": "https://github.com/equinor/dlisio/tree/master/python/data",
+    "licencia": "Repositorio LGPL-3.0; conservar atribución"
+  },
+  "utah-forge-58-32": {
+    "fuente": "Utah FORGE, pozo 58-32, registros FMI de Schlumberger",
+    "url": "https://gdr.openei.org/submissions/1076",
+    "licencia": "CC BY 4.0; DOI 10.15121/1464529"
+  },
+  "utah-forge-16a-78-32": {
+    "fuente": "Utah FORGE, pozo 16A(78)-32, registros de Schlumberger",
+    "url": "https://gdr.openei.org/submissions/1292",
+    "licencia": "CC BY 4.0; DOI 10.15121/1777912"
+  },
+  "fallon-forge-21-31": {
+    "fuente": "Fallon FORGE, pozo 21-31, registros de wireline",
+    "url": "https://gdr.openei.org/submissions/1068",
+    "licencia": "CC BY 4.0; DOI 10.15121/1452767"
+  },
+  "volve": {
+    "fuente": "Equinor Volve Data Village, registros de pozo",
+    "url": "https://www.equinor.com/energy/volve-data-sharing",
+    "licencia": "Equinor Open Data Licence; atribución, sin reventa"
+  },
+  "iodp-exp390-u1557d": {
+    "fuente": "IODP Expedition 390, Hole U1557D, registros de wireline con HNGS",
+    "url": "https://mlp.ldeo.columbia.edu/data/iodp-usio/exp390/U1557D/",
+    "licencia": "CC0 1.0; DOI 10.5281/zenodo.10558436"
+  },
+  "illinois-decatur": {
+    "fuente": "Illinois Basin - Decatur Project, información de pozos",
+    "url": "https://edx.netl.doe.gov/dataset/illinois-state-geological-survey-isgs-illinois-basin-decatur-project-ibdp-well-information",
+    "licencia": "CC BY-SA; DOI 10.18141/1854144"
+  }
+}

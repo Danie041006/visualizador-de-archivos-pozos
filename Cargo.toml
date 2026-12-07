@@ -1,0 +1,21 @@
+[package]
+name = "visor-dlis"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+
+[features]
+default = ["desktop"]
+desktop = ["dep:eframe", "dep:egui-file-dialog"]
+
+[[bin]]
+name = "visor-dlis"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[dependencies]
+csv = "1.4"
+eframe = { version = "0.37", optional = true, default-features = false, features = ["clipboard", "default_fonts", "glow", "wayland", "x11"] }
+egui-file-dialog = { version = "0.16", optional = true }
+sha2 = "0.10"
+tempfile = "3"
