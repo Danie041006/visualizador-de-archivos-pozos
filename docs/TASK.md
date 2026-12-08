@@ -51,7 +51,7 @@ No se debe abrir una tarea de UI “bonita” si antes no está cerrada la tarea
 
 **Corte de evidencia portable:** D09. `empaquetar_evidencia` reúne un CSV ya verificado, un manifiesto con el SHA-256 del DLIS y del CSV, y un LEEME. `verificar_evidencia` comprueba ambos hashes, el número de filas y reproduce el CSV. El paquete se niega a sobrescribir un directorio no vacío. **Crear paquete de evidencia** lo integra en el escritorio (D10).
 
-**Corte de distribución y agentes:** J02/J05 parciales. El paquete Linux ARM64 se generó y verificó: 9 archivos, SHA-256 `9492541afe2012898d702519bcd36b8bdf6b9e6022b2a8d32d63f2bc336b2278`, sin DLIS ni corpus, con `NOTA-LICENCIA.txt`. El SBOM final declara 327 paquetes y el binario `e50478…c425`. El workflow incluye empaquetado, pero no se ejecutó en GitHub ni en una máquina limpia. C09 quedó completo con 11 pruebas de errores; F11 muestra las variantes espectrales en cabecera, sin banda. Se añadieron 5 pruebas de flujo completo.
+**Corte de distribución y agentes:** J02/J05 parciales. El paquete Linux ARM64 se generó y verificó: 9 archivos, SHA-256 `9492541afe2012898d702519bcd36b8bdf6b9e6022b2a8d32d63f2bc336b2278`, sin DLIS ni corpus, con `NOTA-LICENCIA.txt`. El SBOM final declara 327 paquetes y el binario `e50478…c425`. El CI se ejecutó en GitHub (run 47910427306): cuatro trabajos en verde y paquete Linux x86_64 verificado; sigue faltando la prueba en una máquina limpia. C09 quedó completo con 11 pruebas de errores; F11 muestra las variantes espectrales en cabecera, sin banda. Se añadieron 5 pruebas de flujo completo.
 
 **Corte de auditoría:** D05 parcial. La sesión registra abrir, vista y verificaciones con archivo, SHA-256 y hora Unix; **Copiar auditoría** y **Guardar auditoría** exportan el CSV; falta un replay determinista.
 
@@ -260,7 +260,7 @@ Rust no es una promesa: hay que medirlo. La elección se justifica si los presup
 | I04 | P1 | ◐ Pruebas de propiedades de cabeceras, segmentos y atributos. | Los casos sintéticos no producen pánico; falta verificar offsets de diagnóstico de forma sistemática. | M |
 | I05 | P1 | Smoke test de UI con Xvfb/OCR para flujos clave. | Abrir, elegir curva, copiar ficha, verificar. | L |
 | I06 | P1 | ◐ Pruebas de rendimiento con umbrales. | RSS inferior a 1,36×; 1 de 7 tandas de búsquedas superó 20 ms. Faltan medir perfil, frame UI y crossplot. | M |
-| I07 | P2 | ◐ CI en Linux/Windows/macOS. | Workflow actualizado para los cuatro objetivos y pruebas de escritorio y headless. Falta ejecutar en GitHub. | M |
+| I07 | P2 | ☑ CI en Linux/Windows/macOS. | Workflow ejecutado en GitHub el 7 dic 2026 (run 47910427306): cuatro trabajos en verde, 70 pruebas y 12 ignoradas por plataforma. | M |
 | I08 | P1 | ◐ Fixtures negativos: byte alterado, offset, truncado, unidad ausente. | Hay casos de byte, offset, truncado, unidad ausente y registro privado; falta cubrir cada tipo en una tabla única. | S |
 | I09 | P2 | Accesibilidad y contraste. | Checklist manual y capturas. | S |
 | I10 | P1 | Verificación de licencias y hashes antes de publicar. | Script falla si falta un hash o una licencia. | S |
@@ -271,11 +271,11 @@ Rust no es una promesa: hay que medirlo. La elección se justifica si los presup
 
 | ID | Pri | Tarea | Criterio de aceptación | Esf. |
 | --- | --- | --- | --- | --- |
-| J01 | P1 | ◐ Ejecutar el workflow de CI en GitHub y corregir dependencias. | Workflow actualizado para empaquetar y probar; no se ejecutó en GitHub. | M |
-| J02 | P1 | ◐ Paquete Linux (tar.gz). | `scripts/empaquetar-linux.sh` genera y `scripts/verificar-paquete.sh` valida un tar.gz de 9 archivos, sin DLIS ni corpus. Falta probarlo en una máquina limpia. | M |
+| J01 | P1 | ☑ Ejecutar el workflow de CI en GitHub y corregir dependencias. | Ejecutado sobre `129e38d`: Linux x86_64, Windows x86_64, macOS ARM64 e Intel compilaron y pasaron 70 pruebas cada uno. No hizo falta corregir dependencias. | M |
+| J02 | P1 | ◐ Paquete Linux (tar.gz). | `scripts/empaquetar-linux.sh` genera y `scripts/verificar-paquete.sh` valida un tar.gz de 9 archivos, sin DLIS ni corpus. El CI generó además el paquete x86_64 y lo verificó; falta probar ambos en una máquina limpia. | M |
 | J03 | P1 | Paquete Windows `.zip`. | Arranca en Windows 10/11 limpio. | M |
 | J04 | P1 | Paquete macOS ARM64/Intel; nota de Gatekeeper. | Arranca con clic derecho/Abrir. | M |
-| J05 | P1 | ◐ Versionado, checksums y notas de release. | El paquete y el SBOM tienen SHA-256 y verificación; faltan notas de release y tag. | S |
+| J05 | P1 | ◐ Versionado, checksums y notas de release. | El paquete ARM64 local y los artefactos de CI (Linux x86_64, Windows, macOS) tienen SHA-256 y verificación; faltan notas de release y tag. | S |
 | J06 | P1 | Guía de usuario: abrir, elegir, evidencia, ficha, crossplot. | Una persona nueva completa el flujo. | M |
 | J07 | P2 | ☑ [ADRs](decisiones-tecnicas.md): Rust, DLIS, evidencia y alcance 2D. | Decisiones, alternativas y condiciones de revisión documentadas. | M |
 | J08 | P1 | Documentar corpus, fuentes, licencias y reproducción. | `FUENTES.md` y `README` sin huecos. | S |

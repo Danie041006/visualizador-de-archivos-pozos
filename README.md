@@ -14,7 +14,7 @@ El lanzador usa el ejecutable ya compilado. El resto de la prueba se hace en la 
 
 ## Repositorio y datos
 
-El código está en un repositorio **privado**: [visualizador-de-archivos-pozos](https://github.com/Danie041006/visualizador-de-archivos-pozos). El corpus `archivos_dlis/` (1,9 GB) no se versiona; solo entran su `README.md` y `_procedencia/` con fuentes, licencias e inventarios. Antes de cambiar la visibilidad a pública, revisa [Repositorio seguro](docs/repositorio-seguro.md).
+El código está en un repositorio **privado**: [visualizador-de-archivos-pozos](https://github.com/Danie041006/visualizador-de-archivos-pozos). El corpus `archivos_dlis/` (1,9 GB) no se versiona; solo entran su `README.md` y `_procedencia/` con fuentes, licencias e inventarios. En GitHub Actions, Linux x86_64, Windows x86_64 y macOS ARM64/Intel compilan y pasan 70 pruebas cada uno; la interfaz todavía no se abre desde CI y ninguna compilación se probó en una máquina limpia. Antes de cambiar la visibilidad a pública, revisa [Repositorio seguro](docs/repositorio-seguro.md).
 
 ## Probar el ejemplo de Colab
 

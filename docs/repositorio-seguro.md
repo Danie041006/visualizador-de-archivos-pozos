@@ -235,7 +235,7 @@ Se lanzó el workflow **Construir y empaquetar binarios** mediante `workflow_dis
 https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/47910427306
 ```
 
-La ejecución cubre Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel: compilación, pruebas sin interfaz, empaquetado Linux y SBOM. El resultado se debe consultar en esa URL; una ejecución verde no sustituye la prueba en una máquina limpia.
+La ejecución terminó en **success** el 7 dic 2026 a las 20:29 UTC (7 min 53 s). Los cuatro trabajos —Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel— compilaron y pasaron **70 pruebas con 12 ignoradas** cada uno, sin fallos. Los artefactos se descargaron y sus checksums se verificaron: paquete Linux x86_64 de 5.849.000 bytes, `.exe` PE32+, dos binarios Mach-O y el SBOM de 327 paquetes. GitHub avisó de la deprecación de Node.js 20 en `actions/checkout@v4` y `actions/upload-artifact@v4`; conviene actualizarlas. Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
 
 El corpus sigue **fuera de Git**: 1,9 GB en `archivos_dlis/`, con backup aparte y `sha256sum -c archivos_dlis/_procedencia/SHA256SUMS`.
 

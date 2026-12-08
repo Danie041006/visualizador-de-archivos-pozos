@@ -1,16 +1,16 @@
 # Distribución multiplataforma
 
-**Estado real: el único binario compilado y probado es Linux ARM64.** El paquete Linux ya se genera y se verifica con scripts, pero **no se ha probado en una máquina limpia**. El código es portable, aunque una ventana `egui`/`eframe` usa el sistema gráfico de cada sistema operativo: no existe un único ejecutable para Linux, Windows y macOS. Windows y macOS siguen pendientes de compilar, empaquetar y probar. Este documento evita prometer binarios que no se han ejecutado.
+**Estado real (8 dic 2026): los cuatro objetivos compilan y pasan pruebas en GitHub Actions.** Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel ejecutaron 70 pruebas y 12 ignoradas cada uno, sin fallos (run 47910427306). Solo Linux ARM64 se arrancó en este equipo; **ninguna interfaz se abrió desde el CI** y **ninguna compilación se probó en una máquina limpia**. Windows y macOS tienen binario crudo verificado, pero no paquete `.zip` ni prueba de ventana. Este documento evita prometer binarios que no se han ejecutado.
 
 ## Decisión: 64 bits, cuatro objetivos
 
 | Objetivo | Para quién | Estado |
 | --- | --- | --- |
-| Linux x86_64 | Equipos de escritorio y servidores usuales; WSLg | Configurado en CI; paquete pendiente de ejecutar en Actions |
+| Linux x86_64 | Equipos de escritorio y servidores usuales; WSLg | **Compilado, probado y empaquetado en CI**; falta arranque en máquina limpia |
 | Linux ARM64 | Este equipo de desarrollo y portátiles ARM | **Compilado, empaquetado y arrancado aquí**; falta máquina limpia |
-| Windows x86_64 | Equipo de presentación probable | Binario en CI; paquete y prueba pendientes |
-| macOS ARM64 | Mac con Apple Silicon | Binario en CI; paquete y prueba pendientes |
-| macOS x86_64 | Mac Intel | Binario en CI; paquete y prueba pendientes |
+| Windows x86_64 | Equipo de presentación probable | **Compilado y probado en CI**; binario crudo, sin ventana ni máquina limpia |
+| macOS ARM64 | Mac con Apple Silicon | **Compilado y probado en CI**; binario crudo, sin ventana ni máquina limpia |
+| macOS x86_64 | Mac Intel | **Compilado y probado en CI**; binario crudo, sin ventana ni máquina limpia |
 
 **No se intenta 32 bits.** El lector acepta archivos de hasta 512 MiB y los mantiene en memoria; en un proceso de 32 bits el espacio de direcciones y las dependencias gráficas convierten eso en una fuente de fallos. Si algún día se necesita, la decisión sería leer por fragmentos con `mmap`, no compilar a 32 bits sin más.
 
@@ -100,6 +100,8 @@ visor-dlis-0.1.0-linux-aarch64/
 
 `NOTA-LICENCIA.txt` no es una licencia: recuerda que el proyecto no ha elegido una y que no se concede permiso de redistribución. El corpus DLIS no se incluye; tampoco las capturas enlazadas desde el README. Los documentos seleccionados cubren distribución, SBOM, seguridad y glosario; las bitácoras con detalles de archivos concretos del corpus se quedan fuera del paquete.
 
+El CI generó además `visor-dlis-0.1.0-linux-x86_64.tar.gz` (5.849.000 bytes, SHA-256 `55b366390b3f8338c0f64f7c41e0732ab5ec314353df220143f233596abca2d7`) con los mismos 9 archivos y el binario `c44140031b2072eb17056776a02de50857636fe18699079d0ed6ef40ba33dfc3` (15.866.728 bytes). `scripts/verificar-paquete.sh` lo aceptó como ELF64 x86-64; no se arrancó.
+
 ### Verificación
 
 ```sh
@@ -145,7 +147,39 @@ En Linux, además:
 
 En Windows y macOS se sube el binario crudo con su checksum; sus paquetes `.zip` siguen pendientes. Ningún paso del flujo abre la interfaz gráfica, así que no requiere X11.
 
-**Aviso:** este flujo no se ha ejecutado desde este equipo. La carpeta no es un repositorio Git y no hay un remoto con Actions. La primera ejecución real es la que confirma que las dependencias de Linux y los enlaces de macOS/Windows están completos. Hasta entonces, el único binario verificado es `visor-dlis` en Linux ARM64.
+### Ejecución real del 7 de diciembre de 2026
+
+Se lanzó a mano (`workflow_dispatch`) sobre el commit `129e38d`, en el repositorio privado [visualizador-de-archivos-pozos](https://github.com/Danie041006/visualizador-de-archivos-pozos):
+
+```text
+https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/47910427306
+```
+
+Los cuatro trabajos terminaron en verde en 7 min 53 s:
+
+| Trabajo | Resultado | Pruebas |
+| --- | --- | --- |
+| Linux x86_64 | success | 70 pasan, 12 ignoradas |
+| Windows x86_64 | success | 70 pasan, 12 ignoradas |
+| macOS ARM64 | success | 70 pasan, 12 ignoradas |
+| macOS Intel | success | 70 pasan, 12 ignoradas |
+
+Las 12 ignoradas son las que necesitan el corpus DLIS, que no está en el repositorio. Los artefactos se descargaron y sus checksums se verificaron:
+
+| Artefacto | Tamaño | SHA-256 / formato |
+| --- | --- | --- |
+| `visor-dlis-0.1.0-linux-x86_64.tar.gz` | 5.849.000 B | `55b36639…a2d7` |
+| binario Linux x86_64 | 15.866.728 B | `c4414003…dfc3`, ELF64 x86-64 |
+| `visor-dlis-windows-x86_64.exe` | 9.221.632 B | `94f62552…f4de`, PE32+ x86-64 GUI |
+| `visor-dlis-macos-arm64` | 9.692.480 B | `5a1ffd90…29f6`, Mach-O arm64 |
+| `visor-dlis-macos-x86_64` | 10.525.284 B | `31339cc0…1519`, Mach-O x86_64 |
+| `visor-dlis-sbom.txt` | 41.099 B | `248b9542…f228`, 327 paquetes |
+
+`scripts/verificar-paquete.sh` aceptó el tar.gz de Linux x86_64 y confirmó que no contiene DLIS, corpus, `target/` ni `.git/`. El SBOM declara `binario_sha256=c44140031b2072eb17056776a02de50857636fe18699079d0ed6ef40ba33dfc3` y `.dep-v0` ausente.
+
+GitHub emitió un aviso de deprecación de Node.js 20 para `actions/checkout@v4` y `actions/upload-artifact@v4`: los ejecutó forzados en Node.js 24 y los trabajos pasaron. Conviene actualizar esas acciones antes de que se retire el soporte.
+
+Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
 
 ## Prueba mínima antes de presentar
 
@@ -159,7 +193,7 @@ En Windows y macOS se sube el binario crudo con su checksum; sus paquetes `.zip`
 ## Limitaciones de esta entrega
 
 - **No probado en una máquina limpia.** El arranque local se comprobó con el runtime gráfico del proyecto, no en un sistema sin dependencias.
-- **Windows y macOS pendientes.** Hay configuración de CI y binarios crudos, pero no paquetes `.zip` probados.
+- **Windows y macOS sin ventana probada.** Los cuatro objetivos compilan y pasan pruebas en CI, pero no hay paquete `.zip`/`.dmg` ni prueba de la interfaz en una máquina limpia.
 - **Licencia pendiente.** No hay archivo `LICENSE`; el paquete incluye `NOTA-LICENCIA.txt` y no concede derechos de redistribución.
 - **SBOM no embebido.** El ELF no tiene `.dep-v0`; el SBOM es del árbol fuente y se publica aparte del binario.
 - **Sin build reproducible byte a byte.** Los hashes identifican esta compilación, no garantizan reconstruirla.
