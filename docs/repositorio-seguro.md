@@ -198,7 +198,7 @@ Así el repo público no necesita distribuir datos restringidos.
 [ ] 2FA, secret scanning y push protection activos
 ```
 
-## 11. Estado del repositorio (7 de diciembre de 2026)
+## 11. Estado del repositorio (actualizado el 9 de diciembre de 2026)
 
 El repositorio ya existe y es **privado**:
 
@@ -232,10 +232,10 @@ Con SSH no hace falta: la llave `~/.ssh/id_ed25519` está autenticada como `Dani
 Se lanzó el workflow **Construir y empaquetar binarios** mediante `workflow_dispatch`:
 
 ```text
-https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/47910427306
+https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/48204499862
 ```
 
-La ejecución terminó en **success** el 7 dic 2026 a las 20:29 UTC (7 min 53 s). Los cuatro trabajos —Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel— compilaron y pasaron **70 pruebas con 12 ignoradas** cada uno, sin fallos. Los artefactos se descargaron y sus checksums se verificaron: paquete Linux x86_64 de 5.849.000 bytes, `.exe` PE32+, dos binarios Mach-O y el SBOM de 327 paquetes. GitHub avisó de la deprecación de Node.js 20 en `actions/checkout@v4` y `actions/upload-artifact@v4`; conviene actualizarlas. Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
+La última ejecución terminó en **success** el 9 dic 2026 a las 01:33 UTC (9 min 41 s), sobre el commit `357f196` con la interfaz renovada. Los cuatro trabajos —Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel— compilaron y pasaron **70 pruebas con 12 ignoradas** cada uno, sin fallos. Los artefactos se descargaron y sus checksums se verificaron: paquete Linux x86_64 de 5.858.238 bytes, `.exe` PE32+, dos binarios Mach-O y el SBOM de 327 paquetes. La ejecución anterior (47910427306) validó el commit `129e38d`. GitHub avisó de la deprecación de Node.js 20 en `actions/checkout@v4` y `actions/upload-artifact@v4`; conviene actualizarlas. Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
 
 El corpus sigue **fuera de Git**: 1,9 GB en `archivos_dlis/`, con backup aparte y `sha256sum -c archivos_dlis/_procedencia/SHA256SUMS`.
 

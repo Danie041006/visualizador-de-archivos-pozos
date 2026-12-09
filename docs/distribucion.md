@@ -1,6 +1,6 @@
 # Distribución multiplataforma
 
-**Estado real (8 dic 2026): los cuatro objetivos compilan y pasan pruebas en GitHub Actions.** Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel ejecutaron 70 pruebas y 12 ignoradas cada uno, sin fallos (run 47910427306). Solo Linux ARM64 se arrancó en este equipo; **ninguna interfaz se abrió desde el CI** y **ninguna compilación se probó en una máquina limpia**. Windows y macOS tienen binario crudo verificado, pero no paquete `.zip` ni prueba de ventana. Este documento evita prometer binarios que no se han ejecutado.
+**Estado real (9 dic 2026): los cuatro objetivos compilan y pasan pruebas en GitHub Actions.** Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel ejecutaron 70 pruebas y 12 ignoradas cada uno, sin fallos (run 48204499862). Solo Linux ARM64 se arrancó en este equipo; **ninguna interfaz se abrió desde el CI** y **ninguna compilación se probó en una máquina limpia**. Windows y macOS tienen binario crudo verificado, pero no paquete `.zip` ni prueba de ventana. Este documento evita prometer binarios que no se han ejecutado.
 
 ## Decisión: 64 bits, cuatro objetivos
 
@@ -100,7 +100,7 @@ visor-dlis-0.1.0-linux-aarch64/
 
 `NOTA-LICENCIA.txt` no es una licencia: recuerda que el proyecto no ha elegido una y que no se concede permiso de redistribución. El corpus DLIS no se incluye; tampoco las capturas enlazadas desde el README. Los documentos seleccionados cubren distribución, SBOM, seguridad y glosario; las bitácoras con detalles de archivos concretos del corpus se quedan fuera del paquete.
 
-El CI generó además `visor-dlis-0.1.0-linux-x86_64.tar.gz` (5.849.000 bytes, SHA-256 `55b366390b3f8338c0f64f7c41e0732ab5ec314353df220143f233596abca2d7`) con los mismos 9 archivos y el binario `c44140031b2072eb17056776a02de50857636fe18699079d0ed6ef40ba33dfc3` (15.866.728 bytes). `scripts/verificar-paquete.sh` lo aceptó como ELF64 x86-64; no se arrancó.
+El CI generó además `visor-dlis-0.1.0-linux-x86_64.tar.gz` (5.858.238 bytes, SHA-256 `0a324d00f4e57a99e9bd4a797b14c06e394947f37deead6d8d9e08b21151747a`) con los mismos 9 archivos y el binario `dc63758d30931d466d023a3819bd1c3a5d7e7bce06669ff702461c812f10375c` (15.889.248 bytes). `scripts/verificar-paquete.sh` lo aceptó como ELF64 x86-64; no se arrancó.
 
 ### Verificación
 
@@ -147,15 +147,15 @@ En Linux, además:
 
 En Windows y macOS se sube el binario crudo con su checksum; sus paquetes `.zip` siguen pendientes. Ningún paso del flujo abre la interfaz gráfica, así que no requiere X11.
 
-### Ejecución real del 7 de diciembre de 2026
+### Última ejecución: 9 de diciembre de 2026
 
-Se lanzó a mano (`workflow_dispatch`) sobre el commit `129e38d`, en el repositorio privado [visualizador-de-archivos-pozos](https://github.com/Danie041006/visualizador-de-archivos-pozos):
+Se lanzó a mano (`workflow_dispatch`) sobre el commit `357f196` (interfaz renovada), en el repositorio privado [visualizador-de-archivos-pozos](https://github.com/Danie041006/visualizador-de-archivos-pozos):
 
 ```text
-https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/47910427306
+https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/48204499862
 ```
 
-Los cuatro trabajos terminaron en verde en 7 min 53 s:
+Los cuatro trabajos terminaron en verde en 9 min 41 s:
 
 | Trabajo | Resultado | Pruebas |
 | --- | --- | --- |
@@ -168,18 +168,18 @@ Las 12 ignoradas son las que necesitan el corpus DLIS, que no está en el reposi
 
 | Artefacto | Tamaño | SHA-256 / formato |
 | --- | --- | --- |
-| `visor-dlis-0.1.0-linux-x86_64.tar.gz` | 5.849.000 B | `55b36639…a2d7` |
-| binario Linux x86_64 | 15.866.728 B | `c4414003…dfc3`, ELF64 x86-64 |
-| `visor-dlis-windows-x86_64.exe` | 9.221.632 B | `94f62552…f4de`, PE32+ x86-64 GUI |
-| `visor-dlis-macos-arm64` | 9.692.480 B | `5a1ffd90…29f6`, Mach-O arm64 |
-| `visor-dlis-macos-x86_64` | 10.525.284 B | `31339cc0…1519`, Mach-O x86_64 |
-| `visor-dlis-sbom.txt` | 41.099 B | `248b9542…f228`, 327 paquetes |
+| `visor-dlis-0.1.0-linux-x86_64.tar.gz` | 5.858.238 B | `0a324d00…747a` |
+| binario Linux x86_64 | 15.889.248 B | `dc63758d…375c`, ELF64 x86-64 |
+| `visor-dlis-windows-x86_64.exe` | 9.229.824 B | `beb1dd0d…a9a9`, PE32+ x86-64 GUI |
+| `visor-dlis-macos-arm64` | 9.695.472 B | `43a2e9b3…f7bc`, Mach-O arm64 |
+| `visor-dlis-macos-x86_64` | 10.540.724 B | `0c8500bc…0e45`, Mach-O x86_64 |
+| `visor-dlis-sbom.txt` | 41.099 B | `5894d90b…c8a`, 327 paquetes |
 
-`scripts/verificar-paquete.sh` aceptó el tar.gz de Linux x86_64 y confirmó que no contiene DLIS, corpus, `target/` ni `.git/`. El SBOM declara `binario_sha256=c44140031b2072eb17056776a02de50857636fe18699079d0ed6ef40ba33dfc3` y `.dep-v0` ausente.
+`scripts/verificar-paquete.sh` aceptó el tar.gz de Linux x86_64 y confirmó que no contiene DLIS, corpus, `target/` ni `.git/`. El SBOM declara `binario_sha256=dc63758d30931d466d023a3819bd1c3a5d7e7bce06669ff702461c812f10375c` y `.dep-v0` ausente.
 
 GitHub emitió un aviso de deprecación de Node.js 20 para `actions/checkout@v4` y `actions/upload-artifact@v4`: los ejecutó forzados en Node.js 24 y los trabajos pasaron. Conviene actualizar esas acciones antes de que se retire el soporte.
 
-Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
+La ejecución anterior (run 47910427306, commit `129e38d`) validó la base antes del cambio de interfaz. Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
 
 ## Prueba mínima antes de presentar
 

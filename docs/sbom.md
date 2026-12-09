@@ -63,7 +63,7 @@ corpus=excluido
 
 ### SBOM de CI (Linux x86_64)
 
-La ejecución 47910427306 generó `visor-dlis-sbom.txt` (41.099 bytes, SHA-256 `248b9542f4c7edd4b6d83bbc41d1e11bb663f719bbe0600e480a87741fa7f228`) con 327 paquetes y `binario_sha256=c44140031b2072eb17056776a02de50857636fe18699079d0ed6ef40ba33dfc3`, correspondiente al binario Linux x86_64 empaquetado. `.dep-v0` sigue ausente, `cargo_audit` no se ejecutó y el build no se verificó como reproducible. El informe y el paquete quedaron como artefactos separados de Actions; el SBOM no va dentro del `tar.gz`.
+La ejecución 48204499862 generó `visor-dlis-sbom.txt` (41.099 bytes, SHA-256 `5894d90b156094305cb0ef9844d3d5d958c1fa04b2d4f7f6514f2ae551f42c8a`) con 327 paquetes y `binario_sha256=dc63758d30931d466d023a3819bd1c3a5d7e7bce06669ff702461c812f10375c`, correspondiente al binario Linux x86_64 empaquetado. `.dep-v0` sigue ausente, `cargo_audit` no se ejecutó y el build no se verificó como reproducible. El informe y el paquete quedaron como artefactos separados de Actions; el SBOM no va dentro del `tar.gz`.
 
 ## 3. Qué prueba y qué no
 
