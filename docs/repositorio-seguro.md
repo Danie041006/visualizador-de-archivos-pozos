@@ -235,7 +235,7 @@ Se lanzó el workflow **Construir y empaquetar binarios** mediante `workflow_dis
 https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/48204499862
 ```
 
-La última ejecución validada terminó en **success** el 9 dic 2026 a las 01:33 UTC (9 min 41 s), sobre el commit `357f196`, con cuatro trabajos —Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel—, **70 pruebas con 12 ignoradas** cada uno y sin fallos. La matriz nueva añade Linux ARM64, Windows x86/ARM64, `.deb`, `.zip`, `.app` universal, descarga del IODP y Xvfb; su primera ejecución está pendiente. Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
+La última ejecución validada terminó en **success** el 9 dic 2026 a las 01:33 UTC (9 min 41 s), sobre el commit `357f196`, con cuatro trabajos —Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel—, **70 pruebas con 12 ignoradas** cada uno y sin fallos. La matriz nueva añade Linux ARM64, Windows x86/ARM64, `.deb`, `.zip`, `.app` universal, el fixture CC0 del IODP y Xvfb; su primera ejecución está pendiente. Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
 
 El corpus sigue **fuera de Git**: 1,9 GB en `archivos_dlis/`, con backup aparte y `sha256sum -c archivos_dlis/_procedencia/SHA256SUMS`.
 

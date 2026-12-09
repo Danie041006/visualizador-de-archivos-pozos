@@ -66,16 +66,6 @@ jobs:
             libgl1-mesa-dev libegl1-mesa-dev libwayland-dev \
             xvfb xauth x11-apps imagemagick libgl1-mesa-dri binutils
 
-      - name: Descargar el DLIS público de IODP
-        if: runner.os != 'Windows'
-        shell: bash
-        run: bash scripts/descargar-iodp.sh
-
-      - name: Descargar el DLIS público de IODP (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: pwsh -File scripts/descargar-iodp.ps1
-
       - name: Compilar
         run: cargo build --release --locked --bin visor-dlis --target ${{ matrix.target }}
 
@@ -190,9 +180,6 @@ jobs:
         uses: dtolnay/rust-toolchain@1.95.0
         with:
           targets: ${{ matrix.target }}
-
-      - name: Descargar el DLIS público de IODP
-        run: bash scripts/descargar-iodp.sh
 
       - name: Compilar
         run: cargo build --release --locked --bin visor-dlis --target ${{ matrix.target }}

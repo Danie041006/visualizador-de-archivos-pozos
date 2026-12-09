@@ -1,6 +1,6 @@
 # Distribución multiplataforma
 
-**Estado real (9 dic 2026):** la matriz de CI está preparada para seis objetivos —Linux x86_64/ARM64, Windows x86/x86_64/ARM64 y macOS universal—, con paquetes Linux (`tar.gz` y `.deb`), Windows (`.zip`) y macOS (`.app` universal en `.zip`). Linux ARM64 se compiló, empaquetó y arrancó en este equipo (Debian 13, X11) con el DLIS público de IODP. **La primera ejecución de la nueva matriz en GitHub Actions está pendiente**; no se afirma que los seis objetivos estén verdes hasta verla. Ninguna compilación se probó en una máquina limpia.
+**Estado real (9 dic 2026):** la matriz de CI está preparada para seis objetivos —Linux x86_64/ARM64, Windows x86/x86_64/ARM64 y macOS universal—, con paquetes Linux (`tar.gz` y `.deb`), Windows (`.zip`) y macOS (`.app` universal en `.zip`). Linux ARM64 se compiló, empaquetó y arrancó en este equipo (Debian 13, X11) con el DLIS público de IODP, versionado como fixture CC0. **La primera ejecución de la nueva matriz en GitHub Actions está pendiente**; no se afirma que los seis objetivos estén verdes hasta verla. Ninguna compilación se probó en una máquina limpia.
 
 ## Decisión: 64 bits y Windows 32 bits limitado
 
@@ -34,7 +34,7 @@ Un trabajo adicional (`macos-universal`) descarga los dos binarios macOS, los co
 Cada trabajo:
 
 1. instala Rust 1.95 y el target correspondiente;
-2. descarga el DLIS público de IODP y verifica su SHA-256;
+2. usa el fixture CC0 del IODP versionado en `archivos_dlis/iodp-exp390-u1557d/`;
 3. compila y ejecuta las pruebas sin interfaz;
 4. ejecuta las pruebas unitarias del binario de escritorio;
 5. ejecuta las 3 pruebas espectrales `--ignored` contra el DLIS de IODP;

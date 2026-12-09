@@ -2,6 +2,8 @@
 
 Este directorio reúne **304 archivos DLIS** (≈ **2,0 GB**) de siete orígenes, con su procedencia, licencia, SHA-256 e inventario técnico. No es el documento final de investigación: es la **base documentada** para hacerlo.
 
+**Excepción versionada:** `iodp-exp390-u1557d/390-U1557D_TripleCombo_011PUP.DLIS` (11,5 MB, CC0) sí se versiona como fixture de CI. El resto del corpus no se versiona.
+
 - Inventario legible: [`_procedencia/inventario.md`](_procedencia/inventario.md)
 - Inventario por archivo: [`_procedencia/inventario-dlis.csv`](_procedencia/inventario-dlis.csv)
 - Inventario por frame: [`_procedencia/inventario-marcos.csv`](_procedencia/inventario-marcos.csv)

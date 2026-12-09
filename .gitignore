@@ -20,6 +20,9 @@
 !/archivos_dlis/README.md
 !/archivos_dlis/_procedencia/
 !/archivos_dlis/_procedencia/**
+# Excepción: DLIS público de IODP (CC0) versionado como fixture de CI.
+!/archivos_dlis/iodp-exp390-u1557d/
+!/archivos_dlis/iodp-exp390-u1557d/390-U1557D_TripleCombo_011PUP.DLIS
 
 # Archivos comprimidos de datos o paquetes
 *.zip
