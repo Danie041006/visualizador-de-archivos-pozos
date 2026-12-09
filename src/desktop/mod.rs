@@ -14,8 +14,8 @@ use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant};
 
 use eframe::egui::{
-    self, Align, Align2, Button, Color32, ComboBox, Context, Frame, Key, Label, Layout, Margin,
-    Modifiers, PopupCloseBehavior, RichText, ScrollArea, Stroke, TextEdit, Ui, pos2, vec2,
+    self, Align, Align2, Button, Color32, ComboBox, Context, Frame, Key, KeyboardShortcut, Label,
+    Layout, Margin, PopupCloseBehavior, RichText, ScrollArea, Stroke, TextEdit, Ui, pos2, vec2,
 };
 use egui_file_dialog::{FileDialog, FileDialogLabels, Filter};
 use visor_dlis::format::{decimal, hex_bytes, integer, offset, physical_location, unit_suffix};
@@ -28,13 +28,15 @@ use visor_dlis::petrophysics::VshParameters;
 use visor_dlis::qc::CurveQc;
 use visor_dlis::session::{REA_EVIDENCE, Session, VshFrameSummary};
 
-const INK: Color32 = Color32::from_rgb(24, 54, 50);
+const INK: Color32 = Color32::from_rgb(25, 45, 51);
 const TEAL: Color32 = Color32::from_rgb(8, 117, 105);
-const PAPER: Color32 = Color32::from_rgb(243, 247, 245);
-const MUTE: Color32 = Color32::from_rgb(74, 101, 93);
-const GRID: Color32 = Color32::from_rgb(220, 231, 225);
+const PAPER: Color32 = Color32::from_rgb(242, 246, 245);
+const MUTE: Color32 = Color32::from_rgb(72, 95, 100);
+const GRID: Color32 = Color32::from_rgb(218, 229, 227);
+const PALE_TEAL: Color32 = Color32::from_rgb(227, 242, 238);
 const AMBER: Color32 = Color32::from_rgb(148, 76, 20);
 const PALE_AMBER: Color32 = Color32::from_rgb(255, 242, 220);
+const OPEN_SHORTCUT: KeyboardShortcut = KeyboardShortcut::new(egui::Modifiers::COMMAND, Key::O);
 
 pub struct Desktop {
     picker: FileDialog,
@@ -215,12 +217,7 @@ impl TrackControls {
 
 impl Desktop {
     pub fn new(ctx: &Context, file: Option<PathBuf>) -> Self {
-        ctx.set_theme(egui::Theme::Light);
-        let mut visuals = egui::Visuals::light();
-        visuals.override_text_color = Some(INK);
-        visuals.selection.bg_fill = Color32::from_rgb(214, 235, 225);
-        visuals.selection.stroke.color = TEAL;
-        ctx.set_visuals(visuals);
+        set_appearance(ctx);
 
         let mut picker = FileDialog::new()
             .labels(FileDialogLabels {
@@ -472,7 +469,7 @@ impl eframe::App for Desktop {
         let busy = self.loading.is_some();
         let export_busy = self.export.busy();
         self.track.vsh.export_available = !busy && !export_busy;
-        let shortcut = ui.input_mut(|input| input.consume_key(Modifiers::COMMAND, Key::O));
+        let shortcut = ui.input_mut(|input| input.consume_shortcut(&OPEN_SHORTCUT));
         let action = header(ui, busy || export_busy, self.session.is_some());
         if (action == Some(HeaderAction::Open) || shortcut) && !busy && !export_busy {
             self.pick_file(&ctx);
@@ -497,7 +494,7 @@ impl eframe::App for Desktop {
         }
 
         egui::CentralPanel::default()
-            .frame(Frame::new().fill(PAPER).inner_margin(20))
+            .frame(Frame::new().fill(PAPER).inner_margin(16))
             .show(ui, |ui| {
                 if busy {
                     ui.horizontal(|ui| {
@@ -614,49 +611,63 @@ enum HeaderAction {
     Derived,
 }
 
+fn set_appearance(ctx: &Context) {
+    ctx.set_theme(egui::Theme::Light);
+    let mut visuals = egui::Visuals::light();
+    visuals.override_text_color = Some(INK);
+    visuals.weak_text_color = Some(MUTE);
+    visuals.panel_fill = PAPER;
+    visuals.selection.bg_fill = PALE_TEAL;
+    visuals.selection.stroke.color = TEAL;
+    visuals.widgets.inactive.weak_bg_fill = PAPER;
+    visuals.widgets.inactive.bg_stroke = Stroke::new(1.0, GRID);
+    visuals.widgets.hovered.weak_bg_fill = PALE_TEAL;
+    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, TEAL);
+    ctx.set_visuals(visuals);
+}
+
 fn header(ui: &mut Ui, busy: bool, has_file: bool) -> Option<HeaderAction> {
     egui::Panel::top("header")
-        .exact_size(68.0)
+        .exact_size(58.0)
         .frame(
             Frame::new()
-                .fill(INK)
-                .inner_margin(Margin::symmetric(22, 12)),
+                .fill(Color32::WHITE)
+                .stroke(Stroke::new(1.0, GRID))
+                .inner_margin(Margin::symmetric(16, 8)),
         )
         .show(ui, |ui| {
             ui.horizontal_centered(|ui| {
+                log_mark(ui);
+                ui.add_space(3.0);
                 ui.vertical(|ui| {
-                    ui.label(
-                        RichText::new("Visor DLIS")
-                            .size(24.0)
-                            .strong()
-                            .color(Color32::WHITE),
-                    );
-                    ui.label(RichText::new("Semillero · Registros de pozo").color(GRID));
+                    ui.spacing_mut().item_spacing.y = 0.0;
+                    ui.label(RichText::new("Visor DLIS").size(20.0).strong());
+                    ui.label(RichText::new("Registros de pozo").size(12.0).color(MUTE));
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let open = ui.add_enabled(!busy, primary("Abrir DLIS")).clicked();
+                    let shortcut = ui.ctx().format_shortcut(&OPEN_SHORTCUT);
+                    let open = ui
+                        .add_enabled(!busy, primary("Abrir DLIS"))
+                        .on_hover_text(format!("Abrir archivo DLIS ({shortcut})"))
+                        .clicked();
+                    ui.add_space(4.0);
                     let verify = ui
                         .add_enabled(
                             has_file && !busy,
-                            Button::new(RichText::new("Verificar ficha").color(Color32::WHITE))
-                                .frame(false),
+                            Button::new("Verificar ficha").frame_when_inactive(false),
                         )
                         .on_disabled_hover_text("Abre el DLIS correspondiente a la ficha.")
-                        .clicked();
-                    let guide = ui
-                        .add(Button::new(RichText::new("Guía").color(Color32::WHITE)).frame(false))
                         .clicked();
                     let derived = has_file
                         && ui
                             .add_enabled(
                                 !busy,
-                                Button::new(
-                                    RichText::new("Curvas derivadas").color(Color32::WHITE),
-                                )
-                                .frame(false),
+                                Button::new("Curvas derivadas").frame_when_inactive(false),
                             )
                             .clicked();
-                    ui.label(RichText::new("Lectura local").color(GRID));
+                    let guide = ui
+                        .add(Button::new("Guía").frame_when_inactive(false))
+                        .clicked();
                     if open {
                         Some(HeaderAction::Open)
                     } else if verify {
@@ -676,26 +687,56 @@ fn header(ui: &mut Ui, busy: bool, has_file: bool) -> Option<HeaderAction> {
         .inner
 }
 
+fn log_mark(ui: &mut Ui) {
+    let (rect, _) = ui.allocate_exact_size(vec2(34.0, 34.0), egui::Sense::hover());
+    let painter = ui.painter();
+    painter.rect_filled(rect, 8, PALE_TEAL);
+    let point = |x, y| rect.min + vec2(x, y);
+    let ruler = Stroke::new(1.0, TEAL);
+    painter.line_segment([point(9.0, 7.0), point(9.0, 27.0)], ruler);
+    for y in [8.0, 14.0, 20.0, 26.0] {
+        painter.line_segment([point(9.0, y), point(12.0, y)], ruler);
+    }
+    painter.add(egui::Shape::line(
+        vec![
+            point(18.0, 7.0),
+            point(23.0, 11.0),
+            point(16.0, 16.0),
+            point(26.0, 21.0),
+            point(19.0, 27.0),
+        ],
+        Stroke::new(1.8, TEAL),
+    ));
+}
+
 fn welcome(ui: &mut Ui, busy: bool) -> bool {
-    ui.add_space(ui.available_height() * 0.23);
+    ui.add_space((ui.available_height() * 0.19).clamp(0.0, 118.0));
     ui.vertical_centered(|ui| {
-        ui.label(
-            RichText::new("Del registro de pozo al byte original")
-                .size(30.0)
-                .strong(),
-        );
-        ui.add_space(8.0);
-        ui.label(
-            RichText::new("Abre un DLIS, elige una curva y haz clic en una muestra.").size(17.0),
-        );
-        ui.label(RichText::new("El visor muestra el valor y dónde está guardado.").size(17.0));
-        ui.add_space(16.0);
-        let click = ui
-            .add_enabled(!busy, primary("Elegir archivo DLIS"))
-            .clicked();
-        ui.add_space(7.0);
-        quiet(ui, "DLIS v1 · Curvas escalares por profundidad o tiempo");
-        click
+        let width = ui.available_width().min(510.0);
+        ui.allocate_ui_with_layout(vec2(width, 0.0), Layout::top_down(Align::Min), |ui| {
+            card()
+                .inner_margin(26)
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(RichText::new("Explora un registro de pozo").size(28.0).strong());
+                    ui.add_space(7.0);
+                    ui.label(
+                        RichText::new(
+                            "Elige una curva y haz clic en una muestra para ver su valor y sus bytes originales.",
+                        )
+                        .size(16.0),
+                    );
+                    ui.add_space(17.0);
+                    let click = ui
+                        .add_enabled(!busy, primary("Elegir archivo DLIS"))
+                        .clicked();
+                    ui.add_space(8.0);
+                    quiet(ui, "DLIS v1 · Lectura local, sin modificar el archivo");
+                    click
+                })
+                .inner
+        })
+        .inner
     })
     .inner
 }
@@ -707,7 +748,8 @@ fn workspace(
     copied: &mut Option<(Instant, usize)>,
 ) -> ReadResult<bool> {
     let catalog = session.catalog();
-    ui.add(Label::new(RichText::new(&catalog.name).size(22.0).strong()).truncate());
+    ui.add(Label::new(RichText::new(&catalog.name).size(20.0).strong()).truncate())
+        .on_hover_text(&catalog.name);
     ui.horizontal_wrapped(|ui| {
         quiet(
             ui,
@@ -739,22 +781,26 @@ fn workspace(
             .on_hover_text("El DLIS los marca como cifrados; las curvas públicas siguen visibles.");
         }
     });
-    ui.add_space(10.0);
+    ui.add_space(4.0);
+    ui.separator();
+    ui.add_space(3.0);
     choose_tracks(ui, session, track)?;
-    ui.add_space(12.0);
+    ui.add_space(9.0);
 
     let content_height = ui.available_height() - 34.0;
     let right_width = 348.0;
     let left_width = ui.available_width() - right_width - ui.spacing().item_spacing.x - 4.0;
+    let panel = card();
+    let inset = panel.total_margin().sum();
     let compare = ui
         .horizontal_top(|ui| {
             ui.allocate_ui_with_layout(
                 vec2(left_width, content_height),
                 Layout::top_down(Align::Min),
                 |ui| {
-                    card()
+                    panel
                         .show(ui, |ui| {
-                            ui.set_width(left_width - 30.0);
+                            ui.set_width(left_width - inset.x);
                             track_panel(ui, session, track)
                         })
                         .inner
@@ -766,10 +812,10 @@ fn workspace(
                     vec2(right_width, content_height),
                     Layout::top_down(Align::Min),
                     |ui| {
-                        card()
+                        panel
                             .show(ui, |ui| {
-                                let height = content_height - 30.0;
-                                ui.set_width(right_width - 30.0);
+                                let height = content_height - inset.y;
+                                ui.set_width(right_width - inset.x);
                                 ui.set_min_height(height);
                                 ScrollArea::vertical()
                                     .max_height(height)
@@ -1322,13 +1368,14 @@ fn inspector(
     }
     let mut copied_now = false;
     Frame::new()
-        .fill(PAPER)
-        .corner_radius(6)
+        .fill(PALE_TEAL)
+        .corner_radius(8)
         .inner_margin(10)
         .show(ui, |ui| {
+            ui.set_width(ui.available_width());
             ui.label(RichText::new("Bytes originales").strong());
             let hex = hex_bytes(&source.value_bytes);
-            ui.label(RichText::new(&hex).monospace().size(21.0));
+            ui.label(RichText::new(&hex).monospace().size(21.0).strong());
             ui.horizontal_wrapped(|ui| {
                 let location = physical_location(source.value_offset, &source.value_parts);
                 ui.label(RichText::new(location).monospace());
@@ -2090,7 +2137,8 @@ fn card() -> Frame {
 fn primary(text: &str) -> Button<'_> {
     Button::new(RichText::new(text).strong().color(Color32::WHITE))
         .fill(TEAL)
-        .min_size(vec2(104.0, 31.0))
+        .corner_radius(7)
+        .min_size(vec2(104.0, 32.0))
 }
 
 fn quiet(ui: &mut Ui, text: impl Into<String>) {
