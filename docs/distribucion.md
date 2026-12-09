@@ -1,6 +1,6 @@
 # Distribución multiplataforma
 
-**Estado real (9 dic 2026):** la matriz de CI está preparada para seis objetivos —Linux x86_64/ARM64, Windows x86/x86_64/ARM64 y macOS universal—, con paquetes Linux (`tar.gz` y `.deb`), Windows (`.zip`) y macOS (`.app` universal en `.zip`). Linux ARM64 se compiló, empaquetó y arrancó en este equipo (Debian 13, X11) con el DLIS público de IODP, versionado como fixture CC0. **La primera ejecución de la nueva matriz en GitHub Actions está pendiente**; no se afirma que los seis objetivos estén verdes hasta verla. Ninguna compilación se probó en una máquina limpia.
+**Estado real (9 dic 2026):** la matriz de CI compila y prueba seis objetivos —Linux x86_64/ARM64, Windows x86/x86_64/ARM64 y macOS universal—, con paquetes Linux (`tar.gz` y `.deb`), Windows (`.zip`) y macOS (`.app` universal en `.zip`). **El run 48230045412 terminó con los 8 trabajos en verde**: cada runner ejecutó 74 pruebas y 9 ignoradas, Linux abrió la interfaz con Xvfb y se generaron todos los paquetes. El DLIS público de IODP (CC0) está versionado como fixture. Ninguna compilación se probó en una máquina limpia.
 
 ## Decisión: 64 bits y Windows 32 bits limitado
 
@@ -30,6 +30,8 @@ El flujo [`.github/workflows/construir.yml`](../.github/workflows/construir.yml)
 | `macos-15-intel` | `x86_64-apple-darwin` | binario para el `.app` universal |
 
 Un trabajo adicional (`macos-universal`) descarga los dos binarios macOS, los combina con `lipo` y genera el `.app` universal. Los paquetes se suben como artefactos de Actions con retención de 14 días. **No se publican GitHub Releases**: la licencia sigue pendiente y los paquetes son de uso interno.
+
+La ejecución [48230045412](https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/48230045412), sobre el commit `cc84684` y el tag `v0.1.0-ci3`, terminó con **8/8 trabajos en verde**.
 
 Cada trabajo:
 
@@ -161,7 +163,7 @@ Si el proceso sigue vivo tras 8 segundos, la prueba pasa; se guarda una captura 
 
 ## Limitaciones de esta entrega
 
-- **Primera ejecución de CI pendiente.** La matriz está preparada, pero no se ha visto verde en GitHub Actions.
+- **Paquetes sin probar en máquina limpia.** El CI genera y verifica los paquetes, pero no los instala ni arranca en sistemas limpios.
 - **No probado en una máquina limpia.** El arranque local se comprobó con el runtime gráfico del proyecto, no en un sistema sin dependencias.
 - **Windows y macOS sin ventana probada.** La matriz compila y ejecuta pruebas, pero no abre la interfaz en esos runners. Linux sí abre Xvfb.
 - **Windows 32 bits limitado a 128 MiB.** Los archivos Volve grandes requieren 64 bits.

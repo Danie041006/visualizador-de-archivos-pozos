@@ -32,7 +32,7 @@ No se debe abrir una tarea de UI “bonita” si antes no está cerrada la tarea
 | Diccionario de familias, unidades y QC | ◐ (familias base, HNGS y densidad–neutrón; QC en gamma, densidad, neutrón, K, DT, resistividad, PEF y caliper; faltan unidades finas) |
 | Pista espectral, crossplots y cálculo con pasaporte | ◐ (cruces Th–K y densidad–neutrón, escalas por pista, pasaportes y CSV verificables de `φD` y `Vsh`, cotejo por lote, gestor de versiones, resumen de curva y persistencia explícita por texto; QC por familia en gamma, densidad, neutrón, K, DT, resistividad, PEF y caliper; metadatos de canales vectoriales y auditoría de sesión; faltan el visor de espectros S1SP/S2SP y las preferencias persistentes (G15)) |
 | UX explicativa, onboarding y ayuda contextual | ☐ |
-| Distribución Linux/Windows/macOS | ◐ (matriz de 6 objetivos preparada; paquetes `.deb`/`.zip`/`.app` y CI pendientes de la primera ejecución) |
+| Distribución Linux/Windows/macOS | ◐ (matriz de 6 objetivos en verde, run 48230045412; paquetes generados; pendiente máquina limpia y arranque de ventana en Windows/macOS) |
 | Estudio con usuarios, publicación y evaluación de patente | ◐ (protocolo y cuaderno del piloto preparados; falta medir con participantes) |
 
 **Primer corte (2026-12-05):** B01–B03 completadas (archivo IODP, procedencia, inventario de 304 archivos); E01 base y G01 parcial (botón **Espectro HNGS** con HSGR/Th/U/K); G03 completada (crossplot Th–K con K % y clic a la fila); G08 parcial (filtro de canales por nombre, unidad o familia); I02 con `tests/iodp_espectral.rs`; guía didáctica en `docs/guia-espectral.md`; captura en `docs/captura-espectral.png`. La vista dedicada, el QC de unidades y el glosario dentro de la app siguen pendientes.
@@ -51,9 +51,9 @@ No se debe abrir una tarea de UI “bonita” si antes no está cerrada la tarea
 
 **Corte de evidencia portable:** D09. `empaquetar_evidencia` reúne un CSV ya verificado, un manifiesto con el SHA-256 del DLIS y del CSV, y un LEEME. `verificar_evidencia` comprueba ambos hashes, el número de filas y reproduce el CSV. El paquete se niega a sobrescribir un directorio no vacío. **Crear paquete de evidencia** lo integra en el escritorio (D10).
 
-**Corte de distribución y agentes:** J02/J05 parciales. El CI antiguo (runs 47910427306 y 48204499862) cubrió cuatro objetivos con 70 pruebas y 12 ignoradas. La matriz nueva se amplió a seis objetivos —Linux x86_64/ARM64, Windows x86/x86_64/ARM64 y macOS universal—, usa el fixture CC0 del IODP para las 3 pruebas espectrales y abre la interfaz en Linux con Xvfb. Los paquetes `.deb` y `.zip` están implementados y verificados en local; el `.app` universal está implementado pero pendiente de probar en macOS. Falta la primera ejecución en GitHub y la prueba en máquinas limpias. Windows x86 queda limitado a 128 MiB. C09 quedó completo con 11 pruebas de errores; F11 muestra las variantes espectrales en cabecera, sin banda. Se añadieron 5 pruebas de flujo completo.
+**Corte de distribución y agentes:** J02/J05 parciales. El CI antiguo (runs 47910427306 y 48204499862) cubrió cuatro objetivos con 70 pruebas y 12 ignoradas. La matriz nueva se amplió a seis objetivos —Linux x86_64/ARM64, Windows x86/x86_64/ARM64 y macOS universal—, usa el fixture CC0 del IODP para las 3 pruebas espectrales y abre la interfaz en Linux con Xvfb. El run 48230045412 (commit `cc84684`, tag `v0.1.0-ci3`) terminó **8/8 en verde**; los paquetes `.deb`, `.zip` y `.app` universal se generaron y verificaron en CI. Queda la prueba en máquinas limpias y el arranque de la ventana en Windows/macOS. Windows x86 queda limitado a 128 MiB. C09 quedó completo con 11 pruebas de errores; F11 muestra las variantes espectrales en cabecera, sin banda. Se añadieron 5 pruebas de flujo completo.
 
-**Actualización (2026-12-09):** compatibilidad multiplataforma. Se añadieron la matriz de 6 objetivos, el fixture CC0 del IODP versionado para CI, el humo gráfico Linux con Xvfb, los paquetes `.deb`/`.zip`/`.app` universal, el límite de 128 MiB en Windows x86 y la suite local completa: **83/83 pruebas** con el original y el IODP. El repositorio es público; los paquetes siguen siendo de uso interno y no se publican Releases.
+**Actualización (2026-12-09):** compatibilidad multiplataforma. Se añadieron la matriz de 6 objetivos, el fixture CC0 del IODP versionado para CI, el humo gráfico Linux con Xvfb, los paquetes `.deb`/`.zip`/`.app` universal, el límite de 128 MiB en Windows x86 y la suite local completa: **83/83 pruebas** con el original y el IODP. El run 48230045412 terminó **8/8 en verde**. El repositorio es público; los paquetes siguen siendo de uso interno y no se publican Releases.
 
 **Corte de auditoría:** D05 parcial. La sesión registra abrir, vista y verificaciones con archivo, SHA-256 y hora Unix; **Copiar auditoría** y **Guardar auditoría** exportan el CSV; falta un replay determinista.
 
@@ -260,7 +260,7 @@ Rust no es una promesa: hay que medirlo. La elección se justifica si los presup
 | I02 | P0 | ☑ Golden test del DLIS IODP: 5 grupos, 8.369 filas, 555 canales; `60B` 816/204/4; primera y última fila. | Valores, unidades y offsets exactos. | M |
 | I03 | P1 | ☑ Regresión del corpus con hashes y conteos. | 304 huellas, 142/146 archivos de campo, 295 grupos y 3.983.036 filas repiten la base. | M |
 | I04 | P1 | ◐ Pruebas de propiedades de cabeceras, segmentos y atributos. | Los casos sintéticos no producen pánico; falta verificar offsets de diagnóstico de forma sistemática. | M |
-| I05 | P1 | ◐ Smoke test de UI con Xvfb/OCR para flujos clave. | Xvfb abre el IODP y comprueba que la ventana siga viva 8 s; falta OCR y cubrir elegir curva, copiar ficha y verificar. | L |
+| I05 | P1 | ◐ Smoke test de UI con Xvfb/OCR para flujos clave. | Xvfb abrió el IODP y la ventana siguió viva 8 s; el paso quedó en verde en el run 48230045412. Faltan OCR y cubrir elegir curva, copiar ficha y verificar. | L |
 | I06 | P1 | ◐ Pruebas de rendimiento con umbrales. | RSS inferior a 1,36×; 1 de 7 tandas de búsquedas superó 20 ms. Faltan medir perfil, frame UI y crossplot. | M |
 | I07 | P2 | ☑ CI en Linux/Windows/macOS (4 objetivos). | Run 48204499862: cuatro trabajos en verde, 70 pruebas y 12 ignoradas. La matriz nueva de 6 objetivos queda en J13. | M |
 | I08 | P1 | ◐ Fixtures negativos: byte alterado, offset, truncado, unidad ausente. | Hay casos de byte, offset, truncado, unidad ausente y registro privado; falta cubrir cada tipo en una tabla única. | S |
@@ -274,10 +274,10 @@ Rust no es una promesa: hay que medirlo. La elección se justifica si los presup
 | ID | Pri | Tarea | Criterio de aceptación | Esf. |
 | --- | --- | --- | --- | --- |
 | J01 | P1 | ☑ Ejecutar el workflow de CI en GitHub y corregir dependencias. | Ejecutado sobre `357f196` (y antes `129e38d`): Linux x86_64, Windows x86_64, macOS ARM64 e Intel compilaron y pasaron 70 pruebas cada uno. La matriz nueva de 6 objetivos queda en J13. | M |
-| J02 | P1 | ◐ Paquete Linux (`tar.gz` y `.deb`). | `scripts/empaquetar-linux.sh` y `scripts/empaquetar-deb.sh` generan y verifican ambos formatos en local; falta probarlos en una máquina limpia (Debian 12/Ubuntu 22.04). | M |
-| J03 | P1 | ◐ Paquete Windows `.zip`. | Script `empaquetar-windows.ps1` y paso de CI listos para x86/x86_64/ARM64; falta arrancar en Windows 10/11 limpio. | M |
-| J04 | P1 | ◐ Paquete macOS `.app` universal; nota de Gatekeeper. | Script `empaquetar-macos.sh` con `lipo`, `Info.plist` y firma ad-hoc; falta probar en macOS limpio (clic derecho/Abrir). | M |
-| J05 | P1 | ◐ Versionado, checksums y notas de release. | Paquetes y checksums generados; faltan tag, notas de release y decisión de licencia. No se publican Releases mientras el uso sea interno. | S |
+| J02 | P1 | ◐ Paquete Linux (`tar.gz` y `.deb`). | El run 48230045412 generó y verificó ambos formatos para x86_64 y ARM64; falta instalarlos en una máquina limpia (Debian 12/Ubuntu 22.04). | M |
+| J03 | P1 | ◐ Paquete Windows `.zip`. | El run 48230045412 generó y verificó los `.zip` de x86/x86_64/ARM64; falta arrancar en Windows 10/11 limpio. | M |
+| J04 | P1 | ◐ Paquete macOS `.app` universal; nota de Gatekeeper. | El run 48230045412 generó y verificó el `.app` universal (arm64+x86_64); falta probar en macOS limpio (clic derecho/Abrir). | M |
+| J05 | P1 | ◐ Versionado, checksums y notas de release. | Paquetes y checksums generados; tag `v0.1.0-ci3` subido. Faltan notas de release y decisión de licencia; no se publican Releases mientras el uso sea interno. | S |
 | J06 | P1 | Guía de usuario: abrir, elegir, evidencia, ficha, crossplot. | Una persona nueva completa el flujo. | M |
 | J07 | P2 | ☑ [ADRs](decisiones-tecnicas.md): Rust, DLIS, evidencia y alcance 2D. | Decisiones, alternativas y condiciones de revisión documentadas. | M |
 | J08 | P1 | Documentar corpus, fuentes, licencias y reproducción. | `FUENTES.md` y `README` sin huecos. | S |
@@ -285,8 +285,8 @@ Rust no es una promesa: hay que medirlo. La elección se justifica si los presup
 | J10 | P1 | Piloto con una persona que no haya visto el visor. | Completa el ejercicio; se anotan dudas. | M |
 | J11 | P2 | Canal de feedback y issues. | Plantilla de bug con archivo/hash/versión. | S |
 | J12 | P2 | ☑ Guía del código para principiantes. | `docs/guia-del-codigo.md` explica el viaje del byte a la pantalla, el mapa de módulos, la verificación, la exportación y cómo explicarlo. | M |
-| J13 | P1 | ◐ Matriz CI de 6 objetivos: Linux x86_64/ARM64, Windows x86/x86_64/ARM64 y macOS universal, con IODP y Xvfb. | Workflow preparado; falta la primera ejecución en GitHub y corregir dependencias si fallan. | M |
-| J14 | P1 | ◐ Windows x86 (32 bits) con límite de 128 MiB. | Límite, aviso de UI y prueba unitaria implementados; falta compilar y arrancar en Windows x86. | M |
+| J13 | P1 | ☑ Matriz CI de 6 objetivos: Linux x86_64/ARM64, Windows x86/x86_64/ARM64 y macOS universal, con IODP y Xvfb. | Run 48230045412: 8/8 trabajos en verde; 74 pruebas y 9 ignoradas por job; paquetes de los 6 objetivos. | M |
+| J14 | P1 | ◐ Windows x86 (32 bits) con límite de 128 MiB. | Compilado y con pruebas en CI (run 48230045412); falta arrancar la ventana en Windows x86. | M |
 
 ## K. Investigación
 
@@ -329,14 +329,14 @@ Rust no es una promesa: hay que medirlo. La elección se justifica si los presup
 | **M3. Cálculo con pasaporte** | F03–F10, D02–D04 | φD/Vsh reproducibles, exportables, verificables por lote, versionados, resumidos y con persistencia explícita por texto. `Sw` (F05) queda fuera de este hito. |
 | **M4. Rendimiento** | H02–H15 | Presupuestos cumplidos en 10/100/300 MB; sin congelar UI. |
 | **M5. UX explicativa** | G09–G17, G20, A01–A05 | Una persona nueva completa el ejercicio sin ayuda. |
-| **M6. Distribución** | J01–J14 | Seis objetivos, paquetes Linux/Windows/macOS, Windows x86 limitado, piloto y documentación. |
+| **M6. Distribución** | J01–J14 | Seis objetivos en verde (run 48230045412), paquetes Linux/Windows/macOS, Windows x86 limitado, piloto y documentación; falta máquina limpia. |
 | **M7. Investigación y patente** | K01–K10, L01–L09 | Estudio, reproducibilidad, decisión legal y paper/informe. |
 
 ## 5. Orden de ejecución recomendado
 
-**Siguiente paso inmediato:** ejecutar J13 y validar J02–J04 en máquinas limpias.
+**Siguiente paso inmediato:** validar J02–J04 en máquinas limpias y el arranque de ventana en Windows/macOS.
 
-1. **J13 y J02–J04**: primera ejecución de la matriz de 6 objetivos, paquetes `.deb`/`.zip`/`.app` y arranque en máquinas limpias.
+1. **J02–J04**: instalar y arrancar los paquetes en máquinas limpias; la matriz J13 ya está en verde (run 48230045412).
 2. **D05 y F11**: cerrar replay de auditoría y banda espectral sombreada.
 3. **I04**: profundizar pruebas de offsets, truncamientos y diagnósticos del lector.
 4. **I12 y H03–H11**: `.dep-v0`, `cargo audit`, índice, memoria, caché y SHA-256 acelerado con medición.
@@ -358,7 +358,7 @@ Rust no es una promesa: hay que medirlo. La elección se justifica si los presup
 | Corpus con licencias distintas | Manifiesto y paquete público sin datos restringidos. |
 | UI bonita pero lenta | Presupuestos de frame y perfil; medir antes de pulir. |
 | Windows x86 con archivos de 512 MiB | Límite explícito de 128 MiB; usar la compilación de 64 bits para archivos mayores. |
-| CI ARM64/Windows ARM64 sin validar | Primera ejecución como spike; si falla, conservar x86_64/i686 y documentar el bloqueo. |
+| CI ARM64/Windows ARM64 sin validar | Validado en el run 48230045412; queda la prueba en una máquina limpia. |
 | Artefactos en repositorio público | No crear Releases; valorar repositorio privado o almacenamiento interno. |
 
 ## 7. Lo que no se hará ahora
