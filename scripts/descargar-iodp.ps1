@@ -22,7 +22,19 @@ if (Test-Path -LiteralPath $file -PathType Leaf) {
 $temporal = "$file.tmp." + [guid]::NewGuid().ToString("N")
 try {
     Write-Host "Descargando $url"
-    Invoke-WebRequest -Uri $url -OutFile $temporal -UseBasicParsing
+    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+    if (-not $curl) {
+        $curl = Get-Command curl -ErrorAction SilentlyContinue
+    }
+    if ($curl) {
+        & $curl.Source --location --fail --show-error --retry 3 --retry-delay 2 `
+            --connect-timeout 20 --output $temporal $url
+        if ($LASTEXITCODE -ne 0) {
+            throw "curl falló con código $LASTEXITCODE al descargar el DLIS de IODP."
+        }
+    } else {
+        Invoke-WebRequest -Uri $url -OutFile $temporal -UseBasicParsing
+    }
     $actual = (Get-FileHash -LiteralPath $temporal -Algorithm SHA256).Hash.ToLower()
     if ($actual -ne $sha) {
         throw "El SHA-256 del DLIS de IODP no coincide."
