@@ -74,7 +74,7 @@ arbol="$temporal/arbol.txt"
 ) > "$arbol" || fallar "cargo tree --locked falló"
 arbol_sha=$(sha256sum "$arbol" | cut -d' ' -f1)
 
-binario="$proyecto/target/release/visor-dlis"
+binario=${BINARIO:-"$proyecto/target/release/visor-dlis"}
 binario_sha="ausente"
 binario_bytes="ausente"
 binario_elf="ausente"
@@ -116,7 +116,7 @@ fi
     printf 'paquetes_en_cargo_lock=%s\n' "$paquetes"
     printf 'arbol_sha256=%s\n' "$arbol_sha"
     printf 'licencia=%s\n' "$licencia"
-    printf 'binario=target/release/visor-dlis\n'
+    printf 'binario=%s\n' "${BINARIO:-target/release/visor-dlis}"
     printf 'binario_sha256=%s\n' "$binario_sha"
     printf 'binario_bytes=%s\n' "$binario_bytes"
     printf 'binario_formato=%s\n' "$binario_elf"

@@ -17,23 +17,43 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-24.04
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            arch: x86_64
             artifact: visor-dlis-linux-x86_64
-            binary: target/release/visor-dlis
+            binary: target/x86_64-unknown-linux-gnu/release/visor-dlis
+            paquete: linux
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            arch: aarch64
+            artifact: visor-dlis-linux-aarch64
+            binary: target/aarch64-unknown-linux-gnu/release/visor-dlis
+            paquete: linux
           - os: windows-2022
+            target: x86_64-pc-windows-msvc
+            arch: x86_64
             artifact: visor-dlis-windows-x86_64
-            binary: target/release/visor-dlis.exe
-          - os: macos-15
-            artifact: visor-dlis-macos-arm64
-            binary: target/release/visor-dlis
-          - os: macos-15-intel
-            artifact: visor-dlis-macos-x86_64
-            binary: target/release/visor-dlis
+            binary: target/x86_64-pc-windows-msvc/release/visor-dlis.exe
+            paquete: windows
+          - os: windows-2022
+            target: i686-pc-windows-msvc
+            arch: x86
+            artifact: visor-dlis-windows-x86
+            binary: target/i686-pc-windows-msvc/release/visor-dlis.exe
+            paquete: windows
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            arch: arm64
+            artifact: visor-dlis-windows-arm64
+            binary: target/aarch64-pc-windows-msvc/release/visor-dlis.exe
+            paquete: windows
     steps:
       - uses: actions/checkout@v4
 
       - name: Instalar Rust 1.95
         uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: ${{ matrix.target }}
 
       - name: Dependencias de Linux
         if: runner.os == 'Linux'
@@ -43,53 +63,86 @@ jobs:
             libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libxi-dev \
             libxcursor-dev libxrandr-dev libxinerama-dev libxcb1-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
-            libgl1-mesa-dev libegl1-mesa-dev libwayland-dev
+            libgl1-mesa-dev libegl1-mesa-dev libwayland-dev \
+            xvfb xauth x11-apps imagemagick libgl1-mesa-dri binutils
+
+      - name: Descargar el DLIS público de IODP
+        if: runner.os != 'Windows'
+        shell: bash
+        run: bash scripts/descargar-iodp.sh
+
+      - name: Descargar el DLIS público de IODP (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -File scripts/descargar-iodp.ps1
 
       - name: Compilar
-        run: cargo build --release --locked --bin visor-dlis
+        run: cargo build --release --locked --bin visor-dlis --target ${{ matrix.target }}
 
       - name: Pruebas sin interfaz
-        run: cargo test --release --locked --no-default-features --all-targets
+        run: cargo test --release --locked --no-default-features --all-targets --target ${{ matrix.target }}
 
       - name: Pruebas unitarias de escritorio (sin abrir ventana)
-        run: cargo test --release --locked --bin visor-dlis
+        run: cargo test --release --locked --bin visor-dlis --target ${{ matrix.target }}
 
-      # El empaquetado y la verificación no ejecutan la interfaz gráfica:
-      # solo comprueban el ELF, los checksums y el contenido del tar.gz.
-      - name: Empaquetar y verificar Linux
+      - name: Pruebas espectrales con el DLIS real
+        run: cargo test --release --locked --no-default-features --test iodp_espectral --target ${{ matrix.target }} -- --ignored
+
+      - name: Comprobar GLIBC y bibliotecas (Linux)
         if: runner.os == 'Linux'
-        run: |
-          set -eu
-          ./scripts/empaquetar-linux.sh "$RUNNER_TEMP/paquetes"
-          ./scripts/verificar-paquete.sh "$RUNNER_TEMP/paquetes/visor-dlis-"*.tar.gz
+        run: sh scripts/verificar-glibc.sh "${{ matrix.binary }}" 2.35
 
-      - name: Generar SBOM (Linux)
+      - name: Empaquetar Linux (tar.gz y .deb)
         if: runner.os == 'Linux'
-        run: ./scripts/sbom.sh "$RUNNER_TEMP/sbom"
-
-      - name: Preparar binario y checksum (macOS)
-        if: runner.os == 'macOS'
         run: |
           set -eu
           mkdir -p "$RUNNER_TEMP/paquetes"
-          cp "${{ matrix.binary }}" "$RUNNER_TEMP/paquetes/${{ matrix.artifact }}"
-          (
-            cd "$RUNNER_TEMP/paquetes"
-            shasum -a 256 "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
-          )
+          BINARIO="${{ matrix.binary }}" ARCH="${{ matrix.arch }}" \
+            sh scripts/empaquetar-linux.sh "$RUNNER_TEMP/paquetes"
+          sh scripts/verificar-paquete.sh "$RUNNER_TEMP/paquetes/"*.tar.gz
+          BINARIO="${{ matrix.binary }}" \
+            sh scripts/empaquetar-deb.sh "$RUNNER_TEMP/paquetes"
 
-      - name: Preparar binario y checksum (Windows)
+      - name: Generar SBOM (Linux)
+        if: runner.os == 'Linux'
+        run: BINARIO="${{ matrix.binary }}" sh scripts/sbom.sh "$RUNNER_TEMP/sbom"
+
+      - name: Humo gráfico con Xvfb (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -eu
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export GALLIUM_DRIVER=llvmpipe
+          mkdir -p "$RUNNER_TEMP/humo"
+          xvfb-run -a -s "-screen 0 1280x800x24 +extension GLX +render" sh -c '
+            "${{ github.workspace }}/${{ matrix.binary }}" "${{ github.workspace }}/archivos_dlis/iodp-exp390-u1557d/390-U1557D_TripleCombo_011PUP.DLIS" > /tmp/visor.log 2>&1 &
+            pid=$!
+            sleep 8
+            if ! kill -0 "$pid" 2>/dev/null; then
+              cat /tmp/visor.log
+              exit 1
+            fi
+            xwd -root -silent -out /tmp/visor.xwd || true
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+          '
+          cp /tmp/visor.log "$RUNNER_TEMP/humo/"
+          if [ -f /tmp/visor.xwd ]; then
+            convert /tmp/visor.xwd "$RUNNER_TEMP/humo/visor.png" || true
+          fi
+
+      - name: Empaquetar Windows (.zip)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/paquetes" | Out-Null
-          $destino = "$env:RUNNER_TEMP/paquetes/${{ matrix.artifact }}.exe"
-          Copy-Item "${{ matrix.binary }}" $destino
-          $hash = (Get-FileHash $destino -Algorithm SHA256).Hash.ToLower()
-          "$hash  ${{ matrix.artifact }}.exe" |
-            Set-Content -Encoding ascii "${destino}.sha256"
+          pwsh -File scripts/empaquetar-windows.ps1 `
+            -Binario "${{ matrix.binary }}" `
+            -Arch "${{ matrix.arch }}" `
+            -Salida "$env:RUNNER_TEMP/paquetes"
 
       - name: Subir paquete y checksum
+        if: runner.os == 'Linux' || runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}-paquete
@@ -101,7 +154,101 @@ jobs:
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: visor-dlis-sbom-linux-x86_64
+          name: visor-dlis-sbom-${{ matrix.arch }}
           path: ${{ runner.temp }}/sbom
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Subir captura del humo gráfico
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visor-dlis-humo-${{ matrix.arch }}
+          path: ${{ runner.temp }}/humo
+          if-no-files-found: warn
+          retention-days: 14
+
+  macos:
+    name: ${{ matrix.artifact }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+            arch: arm64
+            artifact: visor-dlis-macos-arm64
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            arch: x86_64
+            artifact: visor-dlis-macos-x86_64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Rust 1.95
+        uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Descargar el DLIS público de IODP
+        run: bash scripts/descargar-iodp.sh
+
+      - name: Compilar
+        run: cargo build --release --locked --bin visor-dlis --target ${{ matrix.target }}
+
+      - name: Pruebas sin interfaz
+        run: cargo test --release --locked --no-default-features --all-targets --target ${{ matrix.target }}
+
+      - name: Pruebas unitarias de escritorio (sin abrir ventana)
+        run: cargo test --release --locked --bin visor-dlis --target ${{ matrix.target }}
+
+      - name: Pruebas espectrales con el DLIS real
+        run: cargo test --release --locked --no-default-features --test iodp_espectral --target ${{ matrix.target }} -- --ignored
+
+      - name: Preparar binario macOS
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/bin"
+          cp "target/${{ matrix.target }}/release/visor-dlis" "$RUNNER_TEMP/bin/visor-dlis"
+          chmod +x "$RUNNER_TEMP/bin/visor-dlis"
+          shasum -a 256 "$RUNNER_TEMP/bin/visor-dlis" > "$RUNNER_TEMP/bin/visor-dlis.sha256"
+
+      - name: Subir binario macOS
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}-bin
+          path: ${{ runner.temp }}/bin
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-universal:
+    name: visor-dlis-macos-universal
+    needs: macos
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar binarios macOS
+        uses: actions/download-artifact@v4
+        with:
+          pattern: visor-dlis-macos-*-bin
+          path: ${{ runner.temp }}/bin
+          merge-multiple: false
+
+      - name: Empaquetar .app universal
+        run: |
+          set -eu
+          arm="$RUNNER_TEMP/bin/visor-dlis-macos-arm64-bin/visor-dlis"
+          intel="$RUNNER_TEMP/bin/visor-dlis-macos-x86_64-bin/visor-dlis"
+          chmod +x "$arm" "$intel"
+          mkdir -p "$RUNNER_TEMP/paquetes"
+          sh scripts/empaquetar-macos.sh "$arm" "$intel" "$RUNNER_TEMP/paquetes"
+
+      - name: Subir paquete macOS universal
+        uses: actions/upload-artifact@v4
+        with:
+          name: visor-dlis-macos-universal-paquete
+          path: ${{ runner.temp }}/paquetes
           if-no-files-found: error
           retention-days: 14

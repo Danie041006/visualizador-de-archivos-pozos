@@ -8,19 +8,17 @@ use eframe::egui::{
 use visor_dlis::model::{ChannelInfo, FrameInfo, Sample};
 use visor_dlis::session::Session;
 
-use super::{AMBER, GRID, INK, MUTE, PAPER, TEAL, TrackControls, decimal, integer, unit_suffix};
+use super::theme::{
+    AMBER, EDGE, GRID, GRID_MAJOR, INK, MUTE, PALE_TEAL, PAPER, SURFACE, axis_labels, heading_font,
+    track_color,
+};
+use super::{TrackControls, decimal, integer, unit_suffix};
 
 pub(super) const MAX_TRACKS: usize = 4;
-const TRACK_COLORS: [Color32; MAX_TRACKS] = [
-    TEAL,
-    Color32::from_rgb(43, 86, 151),
-    Color32::from_rgb(146, 65, 98),
-    Color32::from_rgb(106, 75, 151),
-];
 const RULER_WIDTH: f32 = 118.0;
-const MIN_TRACK_WIDTH: f32 = 144.0;
+const MIN_TRACK_WIDTH: f32 = 126.0;
 const PLOT_TOP: f32 = 107.0;
-const HEADER_HEIGHT: f32 = 96.0;
+const HEADER_HEIGHT: f32 = 79.0;
 const BANDS: usize = 480;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -307,8 +305,24 @@ pub(super) fn plot(
     };
     let count = session.tracks().len() as f32;
     let fit_width = (ui.available_width() - RULER_WIDTH) / count - ui.spacing().item_spacing.x;
+    let scroll = fit_width < MIN_TRACK_WIDTH;
+    let height = height - if scroll { 12.0 } else { 0.0 };
+    let plot_rect = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), height));
+    let guide_rect = graph_bounds(plot_rect);
+    let hover_y = ui
+        .ctx()
+        .pointer_hover_pos()
+        .filter(|&pos| guide_rect.contains(pos) && ui.rect_contains_pointer(guide_rect))
+        .map(|pos| pos.y);
     ui.horizontal_top(|ui| {
-        ruler(ui, height, depth, session.frame(), session.selected());
+        ruler(
+            ui,
+            height,
+            depth,
+            session.frame(),
+            session.selected(),
+            hover_y,
+        );
         let draw_tracks = |ui: &mut Ui| {
             ui.horizontal_top(|ui| {
                 let mut picked = None;
@@ -322,14 +336,14 @@ pub(super) fn plot(
                         bands: profile.map(|profile| profile.tracks[track].as_slice()),
                     };
                     picked = plot
-                        .show(ui, vec2(fit_width.max(MIN_TRACK_WIDTH), height))
+                        .show(ui, vec2(fit_width.max(MIN_TRACK_WIDTH), height), hover_y)
                         .or(picked);
                 }
                 picked
             })
             .inner
         };
-        if fit_width < MIN_TRACK_WIDTH {
+        if scroll {
             ui.scope(|ui| {
                 ui.spacing_mut().scroll = ScrollStyle::solid();
                 ScrollArea::horizontal()
@@ -347,10 +361,18 @@ pub(super) fn plot(
     .inner
 }
 
-fn ruler(ui: &mut Ui, height: f32, depth: Scale, frame: &FrameInfo, sample: &Sample) {
+fn ruler(
+    ui: &mut Ui,
+    height: f32,
+    depth: Scale,
+    frame: &FrameInfo,
+    sample: &Sample,
+    hover_y: Option<f32>,
+) {
     let (response, painter) = ui.allocate_painter(vec2(RULER_WIDTH, height), Sense::hover());
     let rect = response.rect;
     let bounds = graph_bounds(rect);
+    painter.rect_filled(bounds, 5, PAPER);
     let index = &frame.depth;
     let index_label = format!(
         "{} ({})",
@@ -362,7 +384,7 @@ fn ruler(ui: &mut Ui, height: f32, depth: Scale, frame: &FrameInfo, sample: &Sam
         rect,
         5.0,
         frame.axis.label(),
-        FontId::proportional(14.0),
+        heading_font(14.0),
         INK,
     );
     header_line(
@@ -376,26 +398,42 @@ fn ruler(ui: &mut Ui, height: f32, depth: Scale, frame: &FrameInfo, sample: &Sam
     header_line(
         &painter,
         rect,
-        60.0,
+        52.0,
         &decimal(sample.depth, 6),
         FontId::monospace(12.5),
         INK,
     );
-    for (fraction, value) in depth.ticks(5) {
+    let ticks = depth_ticks(depth, bounds.height());
+    for ((fraction, _), label) in ticks.iter().zip(axis_labels(&ticks)) {
         let y = bounds.top() + bounds.height() * fraction;
         painter.text(
             pos2(rect.right() - 9.0, y),
             Align2::RIGHT_CENTER,
-            decimal(value, 3),
+            label,
             FontId::monospace(11.0),
             MUTE,
         );
         painter.line_segment(
             [pos2(rect.right() - 5.0, y), pos2(rect.right(), y)],
-            Stroke::new(1.0, GRID),
+            Stroke::new(1.0, GRID_MAJOR),
         );
     }
+    if let Some(y) = hover_y {
+        painter.hline(rect.right() - 7.0..=rect.right(), y, Stroke::new(1.0, MUTE));
+    }
+    let selected_y = bounds.top() + bounds.height() * depth.fraction(sample.depth);
+    painter.hline(
+        rect.right() - 7.0..=rect.right(),
+        selected_y,
+        Stroke::new(2.0, INK),
+    );
     response.on_hover_text(index_label);
+}
+
+fn depth_ticks(depth: Scale, height: f32) -> Vec<(f32, f64)> {
+    depth
+        .ticks((height / 55.0).clamp(2.0, 10.0) as u32)
+        .collect()
 }
 
 struct TrackPlot<'a> {
@@ -440,13 +478,13 @@ impl TrackPlot<'_> {
         })
     }
 
-    fn show(&self, ui: &mut Ui, size: Vec2) -> Option<Pick> {
+    fn show(&self, ui: &mut Ui, size: Vec2, hover_y: Option<f32>) -> Option<Pick> {
         let (response, painter) = ui.allocate_painter(size, Sense::click());
         let rect = response.rect;
         let window = &self.session.tracks()[self.track];
         let selected = &window.samples[self.session.selected_index()];
         let active = self.track == self.session.active_track();
-        let color = TRACK_COLORS[self.track % TRACK_COLORS.len()];
+        let color = track_color(self.track);
         let axes = Axes {
             bounds: graph_bounds(rect),
             depth: self.depth,
@@ -457,18 +495,33 @@ impl TrackPlot<'_> {
 
         paint_header(&painter, rect, self, selected);
         paint_grid(&painter, &axes);
-        painter.hline(
+        let traces = painter.with_clip_rect(axes.bounds.expand(6.0));
+        let selection_y = selected_point.position.y;
+        let highlight = Rect::from_min_max(
+            pos2(axes.bounds.left(), selection_y - 4.0),
+            pos2(axes.bounds.right(), selection_y + 4.0),
+        )
+        .intersect(axes.bounds);
+        traces.rect_filled(highlight, 0, color.gamma_multiply(0.10));
+        traces.hline(
             axes.bounds.x_range(),
-            selected_point.position.y,
-            Stroke::new(1.0, MUTE),
+            selection_y,
+            Stroke::new(1.0, color.gamma_multiply(0.60)),
         );
+        if let Some(y) = hover_y.filter(|y| (y - selection_y).abs() > 3.0) {
+            traces.hline(
+                axes.bounds.x_range(),
+                y,
+                Stroke::new(1.0, MUTE.gamma_multiply(0.7)),
+            );
+        }
         if self.bands.is_some() {
-            paint_profile(&painter, &points, color);
+            paint_profile(&traces, &points, color);
         } else {
-            paint_traces(&painter, axes.bounds, &points, color);
+            paint_traces(&traces, axes.bounds, &points, color);
         }
         if self.bands.is_none() || selected_point.plotted {
-            paint_selection(&painter, &selected_point, color, active);
+            paint_selection(&traces, &selected_point, color, active);
         }
         self.pick(ui, response, &points)
     }
@@ -566,9 +619,9 @@ impl TrackPlot<'_> {
             response
                 .on_hover_cursor(CursorIcon::PointingHand)
                 .on_hover_text(text);
-        } else {
+        } else if graph_bounds(response.rect).contains(pos) {
             let response = response.on_hover_cursor(CursorIcon::Crosshair);
-            if let Some(point) = closest_point(points, pos) {
+            if let Some(point) = pick_sample(points, pos) {
                 let depth = &self.session.frame().depth;
                 response.on_hover_text(format!(
                     "{}: {}{}\n{}: {}{}\nFila {}",
@@ -599,18 +652,25 @@ fn adjacent_sample(ui: &Ui, index: usize, count: usize) -> Option<usize> {
 
 fn paint_profile(painter: &Painter, points: &[Point], color: Color32) {
     for [low, high] in points.as_chunks::<2>().0 {
-        painter.line_segment([low.position, high.position], Stroke::new(1.0, color));
-        painter.circle_filled(low.position, 1.0, color);
+        painter.line_segment(
+            [low.position, high.position],
+            Stroke::new(1.2, color.gamma_multiply(0.85)),
+        );
+        painter.circle_filled(low.position, 0.9, color);
     }
 }
 
 fn paint_selection(painter: &Painter, point: &Point, color: Color32, active: bool) {
     let highlight = if point.possible_gap { AMBER } else { color };
-    painter.circle_stroke(
+    painter.circle(
         point.position,
-        if active { 6.5 } else { 5.0 },
+        if active { 5.8 } else { 4.6 },
+        PAPER,
         Stroke::new(if active { 2.0 } else { 1.25 }, highlight),
     );
+    if active {
+        painter.circle_filled(point.position, 1.7, highlight);
+    }
 }
 
 fn graph_bounds(rect: Rect) -> Rect {
@@ -622,7 +682,7 @@ fn graph_bounds(rect: Rect) -> Rect {
 
 fn paint_header(painter: &Painter, rect: Rect, track: &TrackPlot<'_>, selected: &Sample) {
     let channel = track.channel();
-    let color = TRACK_COLORS[track.track % TRACK_COLORS.len()];
+    let color = track_color(track.track);
     let active = track.track == track.session.active_track();
     let unit = channel.unit.as_deref().unwrap_or("Unidad sin declarar");
     let display_unit = match track.mode {
@@ -631,40 +691,33 @@ fn paint_header(painter: &Painter, rect: Rect, track: &TrackPlot<'_>, selected: 
         ScaleMode::Inverted => format!("{unit} · invertida"),
     };
     let header = Rect::from_min_size(rect.min, vec2(rect.width(), HEADER_HEIGHT));
-    painter.rect_filled(
+    painter.rect_filled(header, 8, if active { PALE_TEAL } else { SURFACE });
+    painter.rect_stroke(
         header,
-        4,
-        if active {
-            Color32::from_rgb(224, 239, 233)
-        } else {
-            PAPER
-        },
+        8,
+        Stroke::new(
+            1.0,
+            if active {
+                color.gamma_multiply(0.6)
+            } else {
+                EDGE
+            },
+        ),
+        eframe::egui::StrokeKind::Inside,
     );
-    painter.hline(
-        header.x_range().shrink(2.0),
-        header.top() + 1.0,
-        Stroke::new(2.0, color),
-    );
+    header_line(painter, rect, 6.0, &channel.name, heading_font(16.0), color);
     header_line(
         painter,
         rect,
-        6.0,
-        &channel.name,
-        FontId::proportional(17.0),
-        color,
-    );
-    header_line(
-        painter,
-        rect,
-        28.0,
+        23.0,
         channel.description.as_deref().unwrap_or("Sin nombre largo"),
-        FontId::proportional(13.0),
+        FontId::proportional(12.0),
         INK,
     );
     header_line(
         painter,
         rect,
-        45.0,
+        36.0,
         &display_unit,
         FontId::proportional(11.5),
         MUTE,
@@ -672,7 +725,7 @@ fn paint_header(painter: &Painter, rect: Rect, track: &TrackPlot<'_>, selected: 
     header_line(
         painter,
         rect,
-        61.0,
+        49.0,
         &decimal(selected.value, 6),
         FontId::monospace(13.0),
         INK,
@@ -689,7 +742,7 @@ fn paint_header(painter: &Painter, rect: Rect, track: &TrackPlot<'_>, selected: 
         header_line(
             painter,
             rect,
-            79.0,
+            64.0,
             &declared,
             FontId::proportional(10.0),
             MUTE,
@@ -710,31 +763,27 @@ fn header_line(painter: &Painter, rect: Rect, y: f32, text: &str, font: FontId, 
 
 fn paint_grid(painter: &Painter, axes: &Axes) {
     let plot = axes.bounds;
-    painter.rect_filled(plot, 3, PAPER);
-    for (fraction, _) in axes.depth.ticks(5) {
+    painter.rect_filled(plot, 5, PAPER);
+    let depth = depth_ticks(axes.depth, plot.height());
+    for ((fraction, _), (next, _)) in depth.iter().zip(depth.iter().skip(1)) {
+        let midpoint = plot.top() + plot.height() * (fraction + next) * 0.5;
+        painter.hline(plot.x_range(), midpoint, Stroke::new(1.0, GRID));
+    }
+    for (fraction, _) in depth {
         let y = plot.top() + plot.height() * fraction;
-        painter.hline(plot.x_range(), y, Stroke::new(1.0, GRID));
+        painter.hline(plot.x_range(), y, Stroke::new(1.0, GRID_MAJOR));
     }
     if let Some(values) = axes.values {
-        let intervals = (plot.width() / 90.0).clamp(1.0, 4.0) as u32;
-        for (fraction, value) in values.ticks(intervals) {
+        let intervals = (plot.width() / 105.0).clamp(1.0, 5.0) as u32;
+        let mut ticks: Vec<_> = values.ticks(intervals).collect();
+        if values.mode == ScaleMode::Inverted {
+            ticks.reverse();
+        }
+        for &(fraction, _) in &ticks {
             let x = plot.left() + plot.width() * fraction;
             painter.vline(x, plot.y_range(), Stroke::new(1.0, GRID));
-            let align = if fraction == 0.0 {
-                Align2::LEFT_BOTTOM
-            } else if fraction == 1.0 {
-                Align2::RIGHT_BOTTOM
-            } else {
-                Align2::CENTER_BOTTOM
-            };
-            painter.text(
-                pos2(x, plot.top() - 4.0),
-                align,
-                decimal(value, 3),
-                FontId::monospace(11.0),
-                MUTE,
-            );
         }
+        paint_value_labels(painter, plot, &ticks);
     } else {
         painter.text(
             plot.center_top() - vec2(0.0, 4.0),
@@ -749,19 +798,40 @@ fn paint_grid(painter: &Painter, axes: &Axes) {
     }
 }
 
-fn paint_traces(painter: &Painter, plot: Rect, points: &[Point], color: Color32) {
-    for pair in points.windows(2) {
-        if pair[0].plotted && pair[1].plotted {
-            painter.line_segment(
-                [pair[0].position, pair[1].position],
-                Stroke::new(1.8, color),
-            );
+fn paint_value_labels(painter: &Painter, plot: Rect, ticks: &[(f32, f64)]) {
+    let mut row_edges = [f32::NEG_INFINITY; 2];
+    for (&(fraction, _), label) in ticks.iter().zip(axis_labels(ticks)) {
+        let font_size = (plot.width() / (label.chars().count() as f32 * 0.62)).clamp(8.0, 11.0);
+        let galley = painter.layout_no_wrap(label, FontId::monospace(font_size), MUTE);
+        let width = galley.size().x;
+        let x = (plot.left() + plot.width() * fraction - width * 0.5)
+            .clamp(plot.left(), (plot.right() - width).max(plot.left()));
+        if let Some(row) = row_edges.iter().position(|edge| x >= *edge + 4.0) {
+            row_edges[row] = x + width;
+            let y = plot.top() - galley.size().y - 3.0 - row as f32 * 12.0;
+            painter.galley(pos2(x, y), galley, MUTE);
         }
     }
+}
+
+fn paint_traces(painter: &Painter, plot: Rect, points: &[Point], color: Color32) {
+    for segment in points.split(|point| !point.plotted) {
+        if segment.len() > 1 {
+            painter.add(Shape::line(
+                segment.iter().map(|point| point.position).collect(),
+                Stroke::new(1.8, color),
+            ));
+        } else if let [point] = segment {
+            painter.circle_filled(point.position, 2.3, color);
+        }
+    }
+    let show_samples = plot.height() / points.len().max(1) as f32 > 13.0;
     for point in points {
-        let point_color = if point.possible_gap { AMBER } else { color };
         if point.plotted {
-            painter.circle_filled(point.position, 2.7, point_color);
+            if show_samples || point.possible_gap {
+                let point_color = if point.possible_gap { AMBER } else { color };
+                painter.circle_filled(point.position, 2.0, point_color);
+            }
         } else {
             let stroke = Stroke::new(1.25, if point.possible_gap { AMBER } else { MUTE });
             painter.extend(Shape::dashed_line(
@@ -773,7 +843,7 @@ fn paint_traces(painter: &Painter, plot: Rect, points: &[Point], color: Color32)
                 6.0,
                 5.0,
             ));
-            painter.circle(point.position, 4.3, Color32::WHITE, stroke);
+            painter.circle(point.position, 4.3, PAPER, stroke);
             if point.possible_gap {
                 let label = painter.layout_no_wrap(
                     "Posible hueco".into(),
@@ -782,7 +852,7 @@ fn paint_traces(painter: &Painter, plot: Rect, points: &[Point], color: Color32)
                 );
                 let position = pos2(
                     plot.right() - label.size().x - 5.0,
-                    point.position.y - label.size().y - 2.0,
+                    (point.position.y - label.size().y - 2.0).max(plot.top()),
                 );
                 painter.rect_filled(
                     Rect::from_min_size(position, label.size()).expand(1.0),

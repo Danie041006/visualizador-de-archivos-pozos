@@ -1,8 +1,8 @@
 //! Cruces Th–K y densidad–neutrón. Cada punto vuelve a una fila; el cruce no
 //! sustituye la evidencia ni interpreta gas o arcillas por sí solo.
 use eframe::egui::{
-    self, Align2, Button, Color32, ComboBox, Context, DragValue, FontId, Key, Painter, Pos2, Rect,
-    Sense, Shape, Stroke, TextEdit, Ui, pos2, vec2,
+    self, Align2, Button, Color32, ComboBox, Context, CursorIcon, DragValue, FontId, Key, Painter,
+    Pos2, Rect, Sense, Shape, Stroke, StrokeKind, TextEdit, Ui, pos2, vec2,
 };
 use visor_dlis::format::{decimal, hex_bytes, integer, physical_location, unit_suffix};
 use visor_dlis::model::{
@@ -15,14 +15,14 @@ use visor_dlis::petrophysics::{
 use visor_dlis::session::Session;
 
 use super::export::ExportDialog;
-use super::{AMBER, GRID, INK, MUTE, PAPER, TEAL, quiet};
+use super::theme::{self, AMBER, EDGE, GRID, INK, MUTE, PAPER, SKY, TEAL, axis_labels, quiet};
 
 const WINDOW_WIDTH: f32 = 760.0;
 const MAX_POINTS: usize = 200_000;
 const DENSITY_RANGE: (f64, f64) = (1.0, 3.5);
 const NEUTRON_RANGE: (f64, f64) = (-15.0, 100.0);
-const SHALLOW: Color32 = Color32::from_rgb(126, 184, 174);
-const DEEP: Color32 = Color32::from_rgb(26, 74, 68);
+const SHALLOW: Color32 = TEAL;
+const DEEP: Color32 = SKY;
 const DENSITY_PRESETS: [(&str, f64, f64); 3] = [
     ("Caliza", 2.71, 1.00),
     ("Arenisca", 2.65, 1.00),
@@ -343,26 +343,12 @@ impl CrossplotDialog {
 
         let mut open = true;
         let available = ctx.content_rect().size();
-        let plot_height = match window.kind {
-            CrossplotKind::DensityNeutron => (available.y - 555.0).clamp(170.0, 230.0),
-            CrossplotKind::ThoriumPotassium => (available.y - 455.0).clamp(190.0, 300.0),
-        };
-        let (anchor, offset) = match window.kind {
-            // La ventana de densidad cambia de alto al activar la línea y la zona.
-            // Un ancla superior evita que el contenido se desplace entre clics.
-            CrossplotKind::DensityNeutron => (Align2::CENTER_TOP, vec2(0.0, 58.0)),
-            CrossplotKind::ThoriumPotassium => (Align2::CENTER_CENTER, vec2(0.0, 0.0)),
-        };
-        let jump = egui::Window::new(title(window.kind))
+        let plot_height = (available.y * 0.40).clamp(218.0, 410.0);
+        let jump = theme::dialog(title(window.kind), ctx, WINDOW_WIDTH)
             .open(&mut open)
-            .anchor(anchor, offset)
-            .collapsible(false)
-            .resizable(false)
-            .min_height(plot_height + 385.0)
-            .max_height(available.y - 65.0)
-            .vscroll(true)
+            .default_height((available.y - 104.0).clamp(430.0, 720.0))
             .show(ctx, |ui| {
-                ui.set_width((available.x - 38.0).min(WINDOW_WIDTH));
+                ui.set_min_width(ui.available_width());
                 window.show(ui, session, export, plot_height)
             })
             .and_then(|shown| shown.inner)
@@ -403,10 +389,8 @@ impl CrossplotWindow {
         export: &mut ExportDialog,
         plot_height: f32,
     ) -> Option<([usize; 2], usize)> {
-        ui.label(intro(self.kind));
-        if self.kind == CrossplotKind::DensityNeutron {
-            self.density.show(ui, session, export);
-        }
+        theme::eyebrow(ui, "GRÁFICO DE CRUCE");
+        quiet(ui, intro(self.kind));
         let plot = match &self.plot {
             Ok(plot) => plot,
             Err(error) => {
@@ -415,15 +399,22 @@ impl CrossplotWindow {
             }
         };
         let typed = row_picker(ui, &mut self.row_input, plot);
-        if matches!(plot.binding, PlotBinding::DensityNeutron(_))
-            && let Some(selection) = &mut self.selected
-        {
-            let row = plot.points[selection.index].row;
-            selection.show_density_result(ui, session, row, &mut self.density);
+        if self.kind == CrossplotKind::DensityNeutron {
+            egui::CollapsingHeader::new("Modelo de porosidad · φD").show(ui, |ui| {
+                self.density.show(ui, session, export);
+                if let Some(selection) = &mut self.selected {
+                    let row = plot.points[selection.index].row;
+                    selection.show_density_result(ui, session, row, &mut self.density);
+                }
+            });
         }
         let highlighted = typed.or(self.selected.as_ref().map(|selection| selection.index));
-        if let Some(index) = draw_plot(ui, plot, highlighted, plot_height, &self.density).or(typed)
-        {
+        let picked = theme::inset()
+            .show(ui, |ui| {
+                draw_plot(ui, plot, highlighted, plot_height, &self.density)
+            })
+            .inner;
+        if let Some(index) = picked.or(typed) {
             self.row_input = plot.points[index].row.to_string();
             self.selected = Some(plot.read_selection(session, index));
             ui.ctx().request_repaint();
@@ -623,23 +614,61 @@ fn draw_plot(
     let (response, painter) =
         ui.allocate_painter(vec2(ui.available_width(), height), Sense::click());
     let rect = response.rect;
-    let plot_rect = Rect::from_min_max(rect.min + vec2(58.0, 24.0), rect.max - vec2(22.0, 48.0));
+    let plot_rect = Rect::from_min_max(rect.min + vec2(72.0, 25.0), rect.max - vec2(36.0, 46.0));
     draw_axes(&painter, rect, plot_rect, plot);
     draw_density_reference(&painter, plot_rect, plot, density);
 
+    let data = painter.with_clip_rect(plot_rect.expand(3.0));
     let position = |point: &PlotPoint| data_position(plot_rect, plot, point.x, point.y);
+    let dense = plot.points.len() > 10_000;
     for point in &plot.points {
-        painter.circle_filled(position(point), 2.4, point_color(plot, point));
+        let color = point_color(plot, point);
+        if dense {
+            data.rect_filled(
+                Rect::from_center_size(position(point), vec2(1.7, 1.7)),
+                0,
+                color.gamma_multiply(0.65),
+            );
+        } else {
+            data.circle_filled(position(point), 2.4, color.gamma_multiply(0.82));
+        }
     }
     if let Some(index) = selected {
-        painter.circle_stroke(position(&plot.points[index]), 6.0, Stroke::new(2.0, INK));
+        let point = position(&plot.points[index]);
+        data.hline(
+            plot_rect.x_range(),
+            point.y,
+            Stroke::new(1.0, MUTE.gamma_multiply(0.65)),
+        );
+        data.vline(
+            point.x,
+            plot_rect.y_range(),
+            Stroke::new(1.0, MUTE.gamma_multiply(0.65)),
+        );
+        data.circle(point, 6.0, PAPER, Stroke::new(1.6, INK));
+        data.circle_filled(point, 2.3, point_color(plot, &plot.points[index]));
     }
 
-    let response = response.on_hover_text("Haz clic en un punto para consultar sus dos lecturas.");
-    response
+    let pointer = response
         .interact_pointer_pos()
-        .filter(|pointer| response.clicked() && plot_rect.contains(*pointer))
-        .and_then(|pointer| closest(plot, pointer, position))
+        .or_else(|| response.hover_pos())
+        .filter(|pointer| plot_rect.contains(*pointer))?;
+    let response = response.on_hover_cursor(CursorIcon::Crosshair);
+    let index = closest(plot, pointer, position)?;
+    if response.clicked() {
+        return Some(index);
+    }
+    let point = &plot.points[index];
+    data.circle_stroke(position(point), 4.5, Stroke::new(1.0, INK));
+    response.on_hover_text(format!(
+        "Fila {}\n{}: {}\n{}: {}",
+        integer(point.row),
+        plot.binding.x_label(),
+        decimal(point.x, 6),
+        plot.binding.y_label(),
+        decimal(point.y, 6),
+    ));
+    None
 }
 
 fn draw_density_reference(
@@ -665,7 +694,7 @@ fn draw_density_reference(
                 at(parameters.matrix, 0.0),
                 at(parameters.fluid, 100.0),
             ],
-            Color32::from_rgba_unmultiplied(148, 76, 20, 26),
+            AMBER.gamma_multiply(0.14),
             Stroke::NONE,
         ));
     }
@@ -693,20 +722,20 @@ fn data_position(plot_rect: Rect, plot: &Plot, x: f64, y: f64) -> Pos2 {
 }
 
 fn draw_axes(painter: &Painter, rect: Rect, plot_rect: Rect, plot: &Plot) {
-    painter.rect_filled(plot_rect, 3, PAPER);
-    draw_border(painter, plot_rect);
-    for (fraction, value) in ticks(plot.x_range) {
+    let x_ticks: Vec<_> = ticks(plot.x_range).collect();
+    for (&(fraction, _), label) in x_ticks.iter().zip(axis_labels(&x_ticks)) {
         let x = plot_rect.left() + plot_rect.width() * fraction;
         painter.vline(x, plot_rect.y_range(), Stroke::new(1.0, GRID));
         painter.text(
             pos2(x, plot_rect.bottom() + 6.0),
             Align2::CENTER_TOP,
-            decimal(value, 3),
+            label,
             FontId::monospace(10.5),
             MUTE,
         );
     }
-    for (position, value) in y_ticks(plot) {
+    let y_ticks = y_ticks(plot);
+    for (&(position, _), label) in y_ticks.iter().zip(axis_labels(&y_ticks)) {
         let y = if plot.binding.y_inverted() {
             plot_rect.top() + plot_rect.height() * position
         } else {
@@ -716,23 +745,24 @@ fn draw_axes(painter: &Painter, rect: Rect, plot_rect: Rect, plot: &Plot) {
         painter.text(
             pos2(plot_rect.left() - 6.0, y),
             Align2::RIGHT_CENTER,
-            decimal(value, 3),
+            label,
             FontId::monospace(10.5),
             MUTE,
         );
     }
+    painter.rect_stroke(plot_rect, 5, Stroke::new(1.0, EDGE), StrokeKind::Inside);
     painter.text(
         pos2(plot_rect.center().x, rect.bottom() - 16.0),
         Align2::CENTER_CENTER,
         plot.binding.x_label(),
-        FontId::proportional(12.0),
+        theme::heading_font(12.0),
         INK,
     );
     painter.text(
         pos2(rect.left() + 8.0, plot_rect.top() - 6.0),
         Align2::LEFT_BOTTOM,
         plot.binding.y_label(),
-        FontId::proportional(12.0),
+        theme::heading_font(12.0),
         INK,
     );
     if plot.binding.y_inverted() {
@@ -1204,11 +1234,4 @@ fn closest(plot: &Plot, pointer: Pos2, position: impl Fn(&PlotPoint) -> Pos2) ->
         .filter(|(_, distance)| *distance <= 144.0)
         .min_by(|(_, left), (_, right)| left.total_cmp(right))
         .map(|(index, _)| index)
-}
-
-fn draw_border(painter: &Painter, rect: Rect) {
-    painter.hline(rect.x_range(), rect.top(), Stroke::new(1.0, GRID));
-    painter.hline(rect.x_range(), rect.bottom(), Stroke::new(1.0, GRID));
-    painter.vline(rect.left(), rect.y_range(), Stroke::new(1.0, GRID));
-    painter.vline(rect.right(), rect.y_range(), Stroke::new(1.0, GRID));
 }

@@ -23,9 +23,32 @@ use crate::rp66::{
 #[cfg(test)]
 mod tests;
 
-const MAX_FILE_BYTES: u64 = 512 * 1024 * 1024;
+const MAX_FILE_BYTES_64: u64 = 512 * 1024 * 1024;
+const MAX_FILE_BYTES_32: u64 = 128 * 1024 * 1024;
+
+const fn max_file_bytes(pointer_width: usize) -> u64 {
+    if pointer_width == 32 {
+        MAX_FILE_BYTES_32
+    } else {
+        MAX_FILE_BYTES_64
+    }
+}
+
+const MAX_FILE_BYTES: u64 = max_file_bytes(std::mem::size_of::<usize>() * 8);
 const MAX_INDEXED_ROWS: usize = 8_000_000;
 type Name = ObjectName<Vec<u8>>;
+
+const fn max_file_mib() -> u64 {
+    MAX_FILE_BYTES / (1024 * 1024)
+}
+
+fn file_limit_note() -> &'static str {
+    if cfg!(target_pointer_width = "32") {
+        "La compilación de 32 bits está limitada a 128 MiB; usa la versión de 64 bits para archivos mayores. "
+    } else {
+        ""
+    }
+}
 
 pub fn open_dlis(path: &Path) -> Result<Box<dyn OpenLog>> {
     let name = path.file_name().ok_or_else(|| {
@@ -44,9 +67,11 @@ pub fn open_dlis(path: &Path) -> Result<Box<dyn OpenLog>> {
     }
     if metadata.len() > MAX_FILE_BYTES {
         return Err(format!(
-            "{} mide {:.1} MiB y el visor admite hasta 512 MiB. Divide el registro o usa una copia más pequeña.",
+            "{} mide {:.1} MiB y el visor admite hasta {} MiB. {}Divide el registro o usa una copia más pequeña.",
             path.display(),
-            metadata.len() as f64 / (1024.0 * 1024.0)
+            metadata.len() as f64 / (1024.0 * 1024.0),
+            max_file_mib(),
+            file_limit_note()
         ));
     }
     let file = File::open(path).map_err(error)?;
@@ -59,8 +84,10 @@ pub fn open_dlis(path: &Path) -> Result<Box<dyn OpenLog>> {
         .map_err(error)?;
     if bytes.len() as u64 > MAX_FILE_BYTES {
         return Err(format!(
-            "{} supera los 512 MiB que admite el visor. Divide el registro o usa una copia más pequeña.",
-            path.display()
+            "{} supera los {} MiB que admite el visor. {}Divide el registro o usa una copia más pequeña.",
+            path.display(),
+            max_file_mib(),
+            file_limit_note()
         ));
     }
     Ok(Box::new(DlisFile::parse(

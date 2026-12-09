@@ -187,3 +187,13 @@ fn un_fdata_con_otra_fila_no_altera_el_recuento() {
         .unwrap();
     assert!(error.contains("no coinciden con el esquema"));
 }
+
+#[test]
+fn el_limite_de_archivo_depende_del_ancho_de_puntero() {
+    assert_eq!(max_file_bytes(32), 128 * 1024 * 1024);
+    assert_eq!(max_file_bytes(64), 512 * 1024 * 1024);
+    assert_eq!(
+        MAX_FILE_BYTES,
+        max_file_bytes(std::mem::size_of::<usize>() * 8)
+    );
+}

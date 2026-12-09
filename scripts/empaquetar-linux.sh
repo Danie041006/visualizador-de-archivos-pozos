@@ -19,6 +19,8 @@ export LC_ALL
 project_dir=$(CDPATH="" cd -- "$(dirname -- "$0")/.." && pwd)
 out_dir=${1:-"$project_dir/dist"}
 cargo_bin=${CARGO:-cargo}
+binario_previo=${BINARIO:-}
+arch_override=${ARCH:-}
 
 uso() {
     cat <<'EOF'
@@ -26,6 +28,8 @@ Uso: scripts/empaquetar-linux.sh [directorio-de-salida]
 
 Variables:
   CARGO           comando de Cargo (por defecto: cargo)
+  BINARIO         binario ya compilado; si se indica, no se compila
+  ARCH            arquitectura del paquete (x86_64 o aarch64)
   PROBAR_ARRANQUE 1 para intentar abrir la ventana durante 8 s al final
   TMPDIR          directorio temporal para preparar el paquete
 
@@ -69,6 +73,9 @@ case "$host_arch" in
     x86_64|amd64) arch=x86_64 ;;
     *) arch=$host_arch ;;
 esac
+if [ -n "$arch_override" ]; then
+    arch=$arch_override
+fi
 
 nombre="visor-dlis-$version-linux-$arch"
 paquete="$out_dir/$nombre.tar.gz"
@@ -83,13 +90,20 @@ if [ -e "$paquete" ] || [ -e "$checksum" ]; then
     fallar "el paquete ya existe y no se sobrescribe: $paquete"
 fi
 
-printf 'Compilando visor-dlis %s para Linux %s...\n' "$version" "$arch"
-(
-    cd "$project_dir"
-    "$cargo_bin" build --release --locked --bin visor-dlis --target-dir "$project_dir/target"
-) || fallar "la compilación falló"
-
-binario="$project_dir/target/release/visor-dlis"
+if [ -n "$binario_previo" ]; then
+    case "$binario_previo" in
+        /*) binario=$binario_previo ;;
+        *) binario="$project_dir/$binario_previo" ;;
+    esac
+    printf 'Usando el binario ya compilado: %s\n' "$binario"
+else
+    printf 'Compilando visor-dlis %s para Linux %s...\n' "$version" "$arch"
+    (
+        cd "$project_dir"
+        "$cargo_bin" build --release --locked --bin visor-dlis --target-dir "$project_dir/target"
+    ) || fallar "la compilación falló"
+    binario="$project_dir/target/release/visor-dlis"
+fi
 [ -f "$binario" ] || fallar "no existe el binario compilado: $binario"
 [ -x "$binario" ] || fallar "el binario no es ejecutable: $binario"
 
@@ -226,8 +240,8 @@ VERIFICAR LA INTEGRIDAD
 ALCANCE Y LÍMITES
   - Compilado en Linux $arch. No se ha probado en una máquina limpia; hace
     falta probar el arranque y las bibliotecas gráficas en el equipo destino.
-  - No hay paquetes para Windows ni macOS en esta entrega. Sus binarios
-    siguen pendientes de compilar, empaquetar y probar.
+  - Los paquetes de Windows (.zip) y macOS (.app) se generan por separado;
+    esta entrega solo contiene el paquete Linux.
   - El corpus DLIS no se incluye. No hay archivos .dlis ni la carpeta
     archivos_dlis en el paquete.
   - $licencia_linea

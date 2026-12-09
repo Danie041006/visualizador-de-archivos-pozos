@@ -213,7 +213,7 @@ Contenido del primer commit:
 - **124 archivos** y 42.480 líneas, unos **4,0 MiB**;
 - 20 archivos de `archivos_dlis/_procedencia/` (1,1 MiB): fuentes, licencias, inventarios y SHA-256;
 - **ningún** `.dlis`, `.lis`, `.las`, `.zip`, `target/`, `dist/` ni `.env`;
-- 13 capturas de `docs/`, incluidas las del DLIS original. Al ser un repositorio **privado** no hay redistribución pública, pero **no deben publicarse** si el repositorio cambia a público sin derechos confirmados.
+- 13 capturas de `docs/`, incluidas las del DLIS original. El repositorio es **público** desde diciembre de 2026, así que esas capturas ya están publicadas. Si el proveedor del DLIS original no confirma derechos de redistribución, retíralas o vuelve el repositorio a privado.
 
 El remoto usa **SSH** (`git@github.com:Danie041006/...`) porque el token OAuth de `gh` solo tiene los scopes `gist`, `read:org` y `repo`. GitHub rechaza por HTTPS cualquier push que cree o modifique `.github/workflows/` sin el scope `workflow`:
 
@@ -235,7 +235,7 @@ Se lanzó el workflow **Construir y empaquetar binarios** mediante `workflow_dis
 https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/48204499862
 ```
 
-La última ejecución terminó en **success** el 9 dic 2026 a las 01:33 UTC (9 min 41 s), sobre el commit `357f196` con la interfaz renovada. Los cuatro trabajos —Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel— compilaron y pasaron **70 pruebas con 12 ignoradas** cada uno, sin fallos. Los artefactos se descargaron y sus checksums se verificaron: paquete Linux x86_64 de 5.858.238 bytes, `.exe` PE32+, dos binarios Mach-O y el SBOM de 327 paquetes. La ejecución anterior (47910427306) validó el commit `129e38d`. GitHub avisó de la deprecación de Node.js 20 en `actions/checkout@v4` y `actions/upload-artifact@v4`; conviene actualizarlas. Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
+La última ejecución validada terminó en **success** el 9 dic 2026 a las 01:33 UTC (9 min 41 s), sobre el commit `357f196`, con cuatro trabajos —Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel—, **70 pruebas con 12 ignoradas** cada uno y sin fallos. La matriz nueva añade Linux ARM64, Windows x86/ARM64, `.deb`, `.zip`, `.app` universal, descarga del IODP y Xvfb; su primera ejecución está pendiente. Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
 
 El corpus sigue **fuera de Git**: 1,9 GB en `archivos_dlis/`, con backup aparte y `sha256sum -c archivos_dlis/_procedencia/SHA256SUMS`.
 

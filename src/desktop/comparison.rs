@@ -1,12 +1,12 @@
 //! Cotejo visual de series completas: empareja curvas por sus valores y permite
 //! saltar a la muestra, conservando fuente, offsets y bytes.
-use eframe::egui::{self, Align2, ComboBox, Context, Frame, RichText, Ui, vec2};
+use eframe::egui::{ComboBox, Context, RichText, Ui};
 use visor_dlis::comparison::{CurveLocation, ExactMatches, StoredSample};
 use visor_dlis::format::{decimal, hex_bytes, integer, offset, physical_location, unit_suffix};
 use visor_dlis::model::{Catalog, ReadResult};
 use visor_dlis::session::Session;
 
-use super::{AMBER, PAPER, TEAL, primary, quiet};
+use super::theme::{self, AMBER, TEAL, heading, primary, quiet};
 
 #[derive(Default)]
 pub(super) struct ComparisonDialog {
@@ -31,13 +31,10 @@ impl ComparisonDialog {
     ) -> Option<(CurveLocation, usize)> {
         let report = self.report.as_ref()?;
         let mut open = true;
-        let picked = egui::Window::new("Coincidencias exactas de la curva")
+        let picked = theme::dialog("Coincidencias exactas de la curva", ctx, 640.0)
             .open(&mut open)
-            .anchor(Align2::CENTER_CENTER, vec2(0.0, 0.0))
-            .collapsible(false)
-            .resizable(false)
             .show(ctx, |ui| {
-                ui.set_width(620.0);
+                ui.set_min_width(ui.available_width());
                 match report {
                     Ok(report) => compare(ui, catalog, report, &mut self.selected),
                     Err(error) => {
@@ -63,7 +60,8 @@ fn compare(
 ) -> Option<(CurveLocation, usize)> {
     let frame = &catalog.frames[report.reference.location.frame];
     let reference = curve_label(catalog, report.reference.location);
-    ui.label(RichText::new(reference).size(17.0).strong());
+    theme::eyebrow(ui, "COTEJO DE CURVAS");
+    ui.label(heading(reference, 18.0));
     quiet(
         ui,
         "Mismo tipo de eje, unidades y representaciones. Se cotejan los bytes del eje y del valor en el orden del archivo.",
@@ -138,53 +136,49 @@ fn occurrence(ui: &mut Ui, catalog: &Catalog, title: &str, stored: &StoredSample
     let frame = &catalog.frames[stored.location.frame];
     let channel = &frame.channels[stored.location.channel];
     let sample = &stored.sample;
-    Frame::new()
-        .fill(PAPER)
-        .corner_radius(6)
-        .inner_margin(10)
-        .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            quiet(ui, title);
-            ui.label(RichText::new(curve_label(catalog, stored.location)).strong());
-            quiet(
-                ui,
-                format!(
-                    "Fila {} · FRAMENO {}",
-                    integer(sample.row),
-                    sample.frame_number
-                ),
-            );
-            ui.add_space(6.0);
+    theme::inset().show(ui, |ui| {
+        ui.set_min_width(ui.available_width());
+        quiet(ui, title);
+        ui.label(RichText::new(curve_label(catalog, stored.location)).strong());
+        quiet(
+            ui,
+            format!(
+                "Fila {} · FRAMENO {}",
+                integer(sample.row),
+                sample.frame_number
+            ),
+        );
+        ui.add_space(6.0);
+        ui.label(format!(
+            "{}: {}{}",
+            frame.depth.name,
+            decimal(sample.depth, 6),
+            unit_suffix(frame.depth.unit.as_deref())
+        ));
+        ui.monospace(physical_location(
+            sample.evidence.depth_offset,
+            &sample.evidence.depth_parts,
+        ));
+        ui.label(format!(
+            "Valor: {}{}",
+            decimal(sample.value, 6),
+            unit_suffix(channel.unit.as_deref())
+        ));
+        ui.monospace(format!(
+            "{} en {}",
+            hex_bytes(&sample.evidence.value_bytes),
+            physical_location(sample.evidence.value_offset, &sample.evidence.value_parts)
+        ));
+        ui.add_space(6.0);
+        quiet(ui, "Fuente declarada (SOURCE)");
+        if let Some(source) = &channel.source {
             ui.label(format!(
-                "{}: {}{}",
-                frame.depth.name,
-                decimal(sample.depth, 6),
-                unit_suffix(frame.depth.unit.as_deref())
+                "{} {} [{},{}]",
+                source.kind, source.name, source.origin, source.copy
             ));
-            ui.monospace(physical_location(
-                sample.evidence.depth_offset,
-                &sample.evidence.depth_parts,
-            ));
-            ui.label(format!(
-                "Valor: {}{}",
-                decimal(sample.value, 6),
-                unit_suffix(channel.unit.as_deref())
-            ));
-            ui.monospace(format!(
-                "{} en {}",
-                hex_bytes(&sample.evidence.value_bytes),
-                physical_location(sample.evidence.value_offset, &sample.evidence.value_parts)
-            ));
-            ui.add_space(6.0);
-            quiet(ui, "Fuente declarada (SOURCE)");
-            if let Some(source) = &channel.source {
-                ui.label(format!(
-                    "{} {} [{},{}]",
-                    source.kind, source.name, source.origin, source.copy
-                ));
-                ui.monospace(offset(source.offset));
-            } else {
-                ui.label("Sin referencia disponible");
-            }
-        });
+            ui.monospace(offset(source.offset));
+        } else {
+            ui.label("Sin referencia disponible");
+        }
+    });
 }

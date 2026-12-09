@@ -3,14 +3,14 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use eframe::egui::{Context, Ui, vec2};
+use eframe::egui::{Context, Ui};
 use egui_file_dialog::{DialogState, FileDialog, FileDialogLabels, Filter};
 use visor_dlis::bundle::BundleReport;
 use visor_dlis::export::CurveExport;
 use visor_dlis::format::integer;
 use visor_dlis::model::ReadResult;
 
-use super::{AMBER, TEAL};
+use super::theme::{AMBER, TEAL, center_picker, picker_labels};
 
 pub(super) struct ExportDialog {
     picker: FileDialog,
@@ -31,13 +31,9 @@ impl ExportDialog {
             .labels(FileDialogLabels {
                 title_save_file: "Exportar Vsh a CSV".into(),
                 save_button: "Guardar CSV".into(),
-                cancel_button: "Cancelar".into(),
-                file_name: "Nombre del archivo:".into(),
                 err_empty_file_name: "Escribe un nombre para el CSV.".into(),
                 err_file_exists: "El destino ya existe. Elige otro nombre.".into(),
-                heading_places: "Lugares".into(),
-                home_dir: "Inicio".into(),
-                ..Default::default()
+                ..picker_labels()
             })
             .id(eframe::egui::Id::unique("export_curve"))
             .allow_file_overwrite(false)
@@ -53,10 +49,8 @@ impl ExportDialog {
         let bundle_picker = FileDialog::new()
             .labels(FileDialogLabels {
                 title_select_directory: "Elegir carpeta del paquete de evidencia".into(),
-                cancel_button: "Cancelar".into(),
-                heading_places: "Lugares".into(),
-                home_dir: "Inicio".into(),
-                ..Default::default()
+                open_button: "Elegir carpeta".into(),
+                ..picker_labels()
             })
             .id(eframe::egui::Id::unique("bundle_directory"));
         Self {
@@ -89,9 +83,7 @@ impl ExportDialog {
                 return;
             }
         };
-        let size = vec2(700.0, 460.0);
-        self.picker.config_mut().default_size = size;
-        self.picker.config_mut().default_pos = Some(ctx.content_rect().center() - size * 0.5);
+        center_picker(&mut self.picker, ctx);
         self.picker.config_mut().default_file_name = export.default_filename().into();
         self.picker.config_mut().labels.title_save_file =
             format!("Exportar {} a CSV", export.name());
@@ -176,10 +168,7 @@ impl ExportDialog {
             return;
         };
         self.bundle_source = Some((export, csv.clone()));
-        let size = vec2(700.0, 460.0);
-        self.bundle_picker.config_mut().default_size = size;
-        self.bundle_picker.config_mut().default_pos =
-            Some(ctx.content_rect().center() - size * 0.5);
+        center_picker(&mut self.bundle_picker, ctx);
         if let Some(parent) = csv.parent() {
             self.bundle_picker.config_mut().initial_directory = parent.to_path_buf();
         }

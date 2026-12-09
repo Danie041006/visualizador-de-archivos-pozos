@@ -1,8 +1,6 @@
 //! Diálogo «Verificar ficha»: pega una ficha o pasaporte y muestra el veredicto
 //! con la evidencia recalculada.
-use eframe::egui::{
-    self, Align2, Context, Frame, RichText, ScrollArea, TextEdit, TextStyle, Ui, vec2,
-};
+use eframe::egui::{self, Context, Frame, RichText, ScrollArea, TextEdit, TextStyle, Ui};
 use visor_dlis::format::{decimal, hex_bytes, integer, physical_location, unit_suffix};
 use visor_dlis::model::ReadResult;
 use visor_dlis::session::Session;
@@ -10,7 +8,7 @@ use visor_dlis::verification::{
     MAX_CARD_BYTES, VerifiedCard, VerifiedDensityPorosity, VerifiedRecord, VerifiedVsh,
 };
 
-use super::{AMBER, PALE_AMBER, PAPER, TEAL, primary, quiet};
+use super::theme::{self, AMBER, PALE_AMBER, PAPER, TEAL, primary, quiet};
 
 #[derive(Default)]
 pub(super) struct VerificationDialog {
@@ -39,13 +37,11 @@ impl VerificationDialog {
             return;
         }
         let mut open = true;
-        egui::Window::new("Verificar ficha")
+        theme::dialog("Verificar ficha", ctx, 590.0)
             .open(&mut open)
-            .anchor(Align2::CENTER_CENTER, vec2(0.0, 0.0))
-            .collapsible(false)
-            .resizable(false)
+            .default_height((ctx.content_rect().height() - 104.0).clamp(430.0, 585.0))
             .show(ctx, |ui| {
-                ui.set_width(560.0);
+                theme::eyebrow(ui, "VERIFICACIÓN DE EVIDENCIA");
                 ui.label(
                     "Pega el texto completo que genera «Copiar ficha», «Copiar pasaporte φD» o «Copiar pasaporte Vsh».",
                 );
@@ -53,14 +49,17 @@ impl VerificationDialog {
                 ui.add_space(8.0);
                 self.edit_card(ui);
                 ui.add_space(8.0);
-                if ui
+                let verify = ui
                     .add_enabled(!self.text.trim().is_empty(), primary("Verificar"))
-                    .clicked()
-                {
+                    .clicked();
+                if verify {
                     self.result = Some(session.verify_record(&self.text));
                 }
                 if let Some(verdict) = &self.result {
                     ui.add_space(8.0);
+                    if verify {
+                        ui.scroll_to_cursor(Some(egui::Align::Min));
+                    }
                     show_verdict(ui, session, verdict);
                 }
             });

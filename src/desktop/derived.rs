@@ -1,6 +1,6 @@
 //! Gestor en memoria de configuraciones Vsh y φD: nombres, versiones,
 //! comparación en una misma fila, pasaportes y exportaciones.
-use eframe::egui::{self, Button, ComboBox, Context, Grid, TextEdit, Ui};
+use eframe::egui::{Button, ComboBox, Context, Grid, TextEdit, Ui};
 use visor_dlis::export::CurveExport;
 use visor_dlis::format::{decimal, hex_bytes, integer, physical_location, unit_suffix};
 use visor_dlis::model::{Catalog, CurveLocation, ReadResult, Sample};
@@ -9,6 +9,7 @@ use visor_dlis::petrophysics::{
 };
 use visor_dlis::session::Session;
 
+use super::theme;
 use super::{AMBER, TEAL, quiet};
 
 const CONFIG_SCHEMA: &str = "visor-dlis-derivadas-1";
@@ -551,12 +552,8 @@ Nota: resumen de sesión; el CSV completo es la evidencia por fila y el pasaport
         }
         self.bind(session);
         let mut visible = self.visible;
-        let shown = egui::Window::new("Curvas derivadas")
+        let shown = theme::dialog("Curvas derivadas", ctx, 700.0)
             .open(&mut visible)
-            .collapsible(false)
-            .default_width(680.0)
-            .max_height((ctx.content_rect().height() - 48.0).max(120.0))
-            .vscroll(true)
             .show(ctx, |ui| self.show_contents(ui, session));
         if std::mem::take(&mut self.raise_window)
             && let Some(shown) = shown
@@ -567,7 +564,8 @@ Nota: resumen de sesión; el CSV completo es la evidencia por fila y el pasaport
     }
 
     fn show_contents(&mut self, ui: &mut Ui, session: &Session) {
-        ui.strong(&session.catalog().name);
+        theme::eyebrow(ui, "CÁLCULOS REPRODUCIBLES");
+        ui.label(theme::heading(&session.catalog().name, 17.0));
         quiet(
             ui,
             "Las configuraciones se conservan mientras este DLIS esté abierto.",
@@ -614,9 +612,9 @@ Nota: resumen de sesión; el CSV completo es la evidencia por fila y el pasaport
 
     fn show_import(&mut self, ui: &mut Ui, session: &Session) {
         let label = if self.import_open {
-            "▾ Importar configuraciones"
+            "Ocultar importación"
         } else {
-            "▸ Importar configuraciones"
+            "Importar configuraciones"
         };
         if ui.selectable_label(self.import_open, label).clicked() {
             self.import_open = !self.import_open;

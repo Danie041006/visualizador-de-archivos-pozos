@@ -5,6 +5,8 @@ mod comparison;
 mod crossplot;
 mod derived;
 mod export;
+mod shell;
+mod theme;
 mod track;
 mod verification;
 
@@ -14,8 +16,8 @@ use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant};
 
 use eframe::egui::{
-    self, Align, Align2, Button, Color32, ComboBox, Context, Frame, Key, KeyboardShortcut, Label,
-    Layout, Margin, PopupCloseBehavior, RichText, ScrollArea, Stroke, TextEdit, Ui, pos2, vec2,
+    self, Align, Button, ComboBox, Context, Frame, Key, KeyboardShortcut, Label, Layout,
+    PopupCloseBehavior, RichText, ScrollArea, TextEdit, Ui,
 };
 use egui_file_dialog::{FileDialog, FileDialogLabels, Filter};
 use visor_dlis::format::{decimal, hex_bytes, integer, offset, physical_location, unit_suffix};
@@ -28,14 +30,9 @@ use visor_dlis::petrophysics::VshParameters;
 use visor_dlis::qc::CurveQc;
 use visor_dlis::session::{REA_EVIDENCE, Session, VshFrameSummary};
 
-const INK: Color32 = Color32::from_rgb(25, 45, 51);
-const TEAL: Color32 = Color32::from_rgb(8, 117, 105);
-const PAPER: Color32 = Color32::from_rgb(242, 246, 245);
-const MUTE: Color32 = Color32::from_rgb(72, 95, 100);
-const GRID: Color32 = Color32::from_rgb(218, 229, 227);
-const PALE_TEAL: Color32 = Color32::from_rgb(227, 242, 238);
-const AMBER: Color32 = Color32::from_rgb(148, 76, 20);
-const PALE_AMBER: Color32 = Color32::from_rgb(255, 242, 220);
+use shell::HeaderAction;
+use theme::{AMBER, MUTE, PALE_AMBER, PAPER, TEAL, card, heading, quiet};
+
 const OPEN_SHORTCUT: KeyboardShortcut = KeyboardShortcut::new(egui::Modifiers::COMMAND, Key::O);
 
 pub struct Desktop {
@@ -69,6 +66,16 @@ struct TrackControls {
     unit_copied: Option<(Instant, usize)>,
     audit_copied: Option<Instant>,
     audit_requested: bool,
+    inspector_tab: InspectorTab,
+    inspector_visible: bool,
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum InspectorTab {
+    #[default]
+    Sample,
+    Analysis,
+    File,
 }
 
 #[derive(Clone)]
@@ -160,6 +167,8 @@ impl TrackControls {
             unit_copied: None,
             audit_copied: None,
             audit_requested: false,
+            inspector_tab: InspectorTab::Sample,
+            inspector_visible: true,
         }
     }
 
@@ -167,10 +176,12 @@ impl TrackControls {
         let scales = std::mem::take(&mut self.scales);
         let history = std::mem::take(&mut self.vsh.history);
         let history_key = self.vsh.history_key;
+        let inspector_visible = self.inspector_visible;
         *self = Self::new(row);
         self.scales = scales;
         self.vsh.history = history;
         self.vsh.history_key = history_key;
+        self.inspector_visible = inspector_visible;
     }
 
     fn scale(&self, frame: usize, channel: usize) -> track::ScaleMode {
@@ -180,33 +191,57 @@ impl TrackControls {
             .unwrap_or_default()
     }
 
-    fn scale_picker(&mut self, ui: &mut Ui, session: &Session) -> bool {
+    fn graph_settings(&mut self, ui: &mut Ui, session: &Session) {
         let channel = session.channel();
-        if !matches!(
+        let scalable = matches!(
             channel_family(&channel.name, channel.unit.as_deref()),
             ChannelFamily::Resistivity | ChannelFamily::Porosity | ChannelFamily::Neutron
-        ) {
-            return false;
+        );
+        let has_study = session
+            .tracks()
+            .iter()
+            .any(|window| session.is_study_channel(window.channel));
+        if !scalable && !has_study {
+            return;
         }
+        let mut show_raw = self.show_raw;
+        let scale_changed = ui
+            .menu_button("Ajustes de gráfica", |ui| {
+                if has_study {
+                    ui.checkbox(&mut show_raw, "Dibujar −999,25 en la escala")
+                        .on_hover_text(
+                            "Si se oculta, aparece un hueco. El valor y los bytes se conservan.",
+                        );
+                }
+                scalable && self.scale_picker(ui, session)
+            })
+            .inner
+            .unwrap_or(false);
+        if show_raw != self.show_raw || scale_changed {
+            self.profile = None;
+            self.show_raw = show_raw;
+        }
+    }
+
+    fn scale_picker(&mut self, ui: &mut Ui, session: &Session) -> bool {
         let key = (session.frame_id(), session.channel_id());
         let current = self.scale(key.0, key.1);
         let mut chosen = current;
-        ui.horizontal_wrapped(|ui| {
-            ui.label(format!("Escala de {}", channel.name));
-            ComboBox::from_id_salt(("track_scale", key))
-                .selected_text(chosen.label())
-                .show_ui(ui, |ui| {
-                    for mode in track::ScaleMode::OPTIONS {
-                        ui.selectable_value(&mut chosen, mode, mode.label());
-                    }
-                });
-            if chosen == track::ScaleMode::Logarithmic {
-                quiet(
-                    ui,
-                    "Ceros y negativos quedan fuera del eje; sus lecturas siguen en el inspector.",
-                );
+        quiet(
+            ui,
+            format!("Escala de la pista activa · {}", session.channel().name),
+        );
+        for mode in track::ScaleMode::OPTIONS {
+            if ui
+                .selectable_value(&mut chosen, mode, mode.label())
+                .clicked()
+            {
+                ui.close();
             }
-        });
+        }
+        if chosen == track::ScaleMode::Logarithmic {
+            quiet(ui, "Ceros y negativos se conservan en el inspector.");
+        }
         if chosen == current {
             return false;
         }
@@ -217,18 +252,12 @@ impl TrackControls {
 
 impl Desktop {
     pub fn new(ctx: &Context, file: Option<PathBuf>) -> Self {
-        set_appearance(ctx);
+        theme::apply(ctx);
 
         let mut picker = FileDialog::new()
             .labels(FileDialogLabels {
                 title_select_file: "Abrir archivo DLIS".into(),
-                open_button: "Abrir".into(),
-                cancel_button: "Cancelar".into(),
-                selected_file: "Archivo seleccionado:".into(),
-                heading_places: "Lugares".into(),
-                home_dir: "Inicio".into(),
-                file_filter_all_files: "Todos los archivos".into(),
-                ..Default::default()
+                ..theme::picker_labels()
             })
             .add_file_filter(
                 "Archivos DLIS",
@@ -248,13 +277,9 @@ impl Desktop {
             .labels(FileDialogLabels {
                 title_save_file: "Guardar auditoría de la sesión".into(),
                 save_button: "Guardar CSV".into(),
-                cancel_button: "Cancelar".into(),
-                file_name: "Nombre del archivo:".into(),
                 err_empty_file_name: "Escribe un nombre para la auditoría.".into(),
                 err_file_exists: "El destino ya existe. Elige otro nombre.".into(),
-                heading_places: "Lugares".into(),
-                home_dir: "Inicio".into(),
-                ..Default::default()
+                ..theme::picker_labels()
             })
             .id(eframe::egui::Id::unique("audit_save"))
             .allow_file_overwrite(false)
@@ -296,13 +321,10 @@ impl Desktop {
             return;
         }
         let mut open = true;
-        egui::Window::new("Cómo leer esta pantalla")
+        theme::dialog("Cómo leer esta pantalla", ctx, 480.0)
             .open(&mut open)
-            .collapsible(false)
-            .resizable(false)
-            .anchor(Align2::CENTER_CENTER, vec2(0.0, 0.0))
             .show(ctx, |ui| {
-                ui.set_max_width(470.0);
+                theme::eyebrow(ui, "GUÍA RÁPIDA");
                 ui.label(
                     RichText::new(
                         "El eje vertical (profundidad o tiempo) crece hacia abajo. Cada pista muestra el código de la curva, su nombre largo y la unidad declarada.",
@@ -368,6 +390,12 @@ impl Desktop {
                 ui.label("La marca o la escala elegida para la vista.");
                 ui.add_space(10.0);
                 quiet(ui, "Atajos: Ctrl/Cmd+O abre un archivo. Las flechas recorren el tramo.");
+                egui::CollapsingHeader::new("Tipografía y licencia").show(ui, |ui| {
+                    ui.label("Inter · The Inter Project Authors · SIL Open Font License 1.1");
+                    if ui.button("Copiar licencia").clicked() {
+                        ui.ctx().copy_text(include_str!("../../assets/fonts/Inter-LICENSE.txt").into());
+                    }
+                });
             });
         self.show_help = open;
     }
@@ -377,20 +405,12 @@ impl Desktop {
         self.comparison.close();
         self.crossplot.close();
         self.derived.close();
-        let dialog_size = vec2(700.0, 460.0);
-        let centered = ctx.content_rect().center() - dialog_size * 0.5;
-        self.picker.config_mut().default_size = dialog_size;
-        self.picker.config_mut().default_pos =
-            Some(pos2(centered.x.max(12.0), centered.y.max(12.0)));
+        theme::center_picker(&mut self.picker, ctx);
         self.picker.pick_file();
     }
 
     fn open_audit_picker(&mut self, ctx: &Context) {
-        let size = vec2(700.0, 460.0);
-        let centered = ctx.content_rect().center() - size * 0.5;
-        self.audit_picker.config_mut().default_size = size;
-        self.audit_picker.config_mut().default_pos =
-            Some(pos2(centered.x.max(12.0), centered.y.max(12.0)));
+        theme::center_picker(&mut self.audit_picker, ctx);
         self.audit_picker.save_file();
     }
 
@@ -470,7 +490,7 @@ impl eframe::App for Desktop {
         let export_busy = self.export.busy();
         self.track.vsh.export_available = !busy && !export_busy;
         let shortcut = ui.input_mut(|input| input.consume_shortcut(&OPEN_SHORTCUT));
-        let action = header(ui, busy || export_busy, self.session.is_some());
+        let action = shell::header(ui, busy || export_busy, self.session.is_some());
         if (action == Some(HeaderAction::Open) || shortcut) && !busy && !export_busy {
             self.pick_file(&ctx);
         } else if action == Some(HeaderAction::Verify) {
@@ -494,60 +514,63 @@ impl eframe::App for Desktop {
         }
 
         egui::CentralPanel::default()
-            .frame(Frame::new().fill(PAPER).inner_margin(16))
+            .frame(Frame::new().fill(PAPER))
             .show(ui, |ui| {
-                if busy {
-                    ui.horizontal(|ui| {
-                        ui.spinner();
-                        ui.label("Leyendo registros e indexando las muestras…");
-                    });
-                    ui.add_space(8.0);
-                }
-                self.export.show_status(ui);
-                self.show_audit_status(ui);
-                if let Some(error) = &self.error {
-                    Frame::new()
-                        .fill(PALE_AMBER)
-                        .corner_radius(6)
-                        .inner_margin(9)
-                        .show(ui, |ui| {
-                            ui.label(RichText::new(error).color(AMBER));
+                shell::backdrop(ui);
+                let _ = Frame::new().inner_margin(16).show(ui, |ui| {
+                    if busy {
+                        ui.horizontal(|ui| {
+                            ui.spinner();
+                            ui.label(heading("Leyendo registros e indexando las muestras…", 13.0));
                         });
-                    ui.add_space(8.0);
-                }
-                if let Some(session) = &mut self.session {
-                    match workspace(ui, session, &mut self.track, &mut self.copied) {
-                        Ok(true) => {
+                        ui.add_space(8.0);
+                    }
+                    self.export.show_status(ui);
+                    self.show_audit_status(ui);
+                    if let Some(error) = &self.error {
+                        Frame::new()
+                            .fill(PALE_AMBER)
+                            .corner_radius(6)
+                            .inner_margin(9)
+                            .show(ui, |ui| {
+                                ui.label(RichText::new(error).color(AMBER));
+                            });
+                        ui.add_space(8.0);
+                    }
+                    if let Some(session) = &mut self.session {
+                        match workspace(ui, session, &mut self.track, &mut self.copied) {
+                            Ok(true) => {
+                                self.verification.close();
+                                self.crossplot.close();
+                                self.derived.close();
+                                self.show_help = false;
+                                self.comparison.open(session);
+                            }
+                            Ok(false) => {}
+                            Err(error) => {
+                                self.error = Some(error);
+                                ctx.request_repaint();
+                            }
+                        }
+                        if let Some(kind) = self.track.open_crossplot.take() {
                             self.verification.close();
-                            self.crossplot.close();
+                            self.comparison.close();
                             self.derived.close();
                             self.show_help = false;
-                            self.comparison.open(session);
+                            self.crossplot.open_dialog(session, kind);
                         }
-                        Ok(false) => {}
-                        Err(error) => {
-                            self.error = Some(error);
-                            ctx.request_repaint();
+                        if let Some(parameters) = self.track.vsh.export_requested.take() {
+                            self.export.choose(session.vsh_export(parameters), &ctx);
+                        } else if std::mem::take(&mut self.track.export_reading) {
+                            self.export.choose(Ok(session.reading_export()), &ctx);
                         }
+                        if let Some(parameters) = self.track.vsh.stage_derived.take() {
+                            self.derived.stage_vsh(session, parameters);
+                        }
+                    } else if shell::welcome(ui, busy) {
+                        self.pick_file(&ctx);
                     }
-                    if let Some(kind) = self.track.open_crossplot.take() {
-                        self.verification.close();
-                        self.comparison.close();
-                        self.derived.close();
-                        self.show_help = false;
-                        self.crossplot.open_dialog(session, kind);
-                    }
-                    if let Some(parameters) = self.track.vsh.export_requested.take() {
-                        self.export.choose(session.vsh_export(parameters), &ctx);
-                    } else if std::mem::take(&mut self.track.export_reading) {
-                        self.export.choose(Ok(session.reading_export()), &ctx);
-                    }
-                    if let Some(parameters) = self.track.vsh.stage_derived.take() {
-                        self.derived.stage_vsh(session, parameters);
-                    }
-                } else if welcome(ui, busy) {
-                    self.pick_file(&ctx);
-                }
+                });
             });
 
         if std::mem::take(&mut self.track.audit_requested) {
@@ -603,153 +626,48 @@ impl eframe::App for Desktop {
     }
 }
 
-#[derive(PartialEq)]
-enum HeaderAction {
-    Open,
-    Verify,
-    Guide,
-    Derived,
-}
-
-fn set_appearance(ctx: &Context) {
-    ctx.set_theme(egui::Theme::Light);
-    let mut visuals = egui::Visuals::light();
-    visuals.override_text_color = Some(INK);
-    visuals.weak_text_color = Some(MUTE);
-    visuals.panel_fill = PAPER;
-    visuals.selection.bg_fill = PALE_TEAL;
-    visuals.selection.stroke.color = TEAL;
-    visuals.widgets.inactive.weak_bg_fill = PAPER;
-    visuals.widgets.inactive.bg_stroke = Stroke::new(1.0, GRID);
-    visuals.widgets.hovered.weak_bg_fill = PALE_TEAL;
-    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, TEAL);
-    ctx.set_visuals(visuals);
-}
-
-fn header(ui: &mut Ui, busy: bool, has_file: bool) -> Option<HeaderAction> {
-    egui::Panel::top("header")
-        .exact_size(58.0)
-        .frame(
-            Frame::new()
-                .fill(Color32::WHITE)
-                .stroke(Stroke::new(1.0, GRID))
-                .inner_margin(Margin::symmetric(16, 8)),
-        )
-        .show(ui, |ui| {
-            ui.horizontal_centered(|ui| {
-                log_mark(ui);
-                ui.add_space(3.0);
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 0.0;
-                    ui.label(RichText::new("Visor DLIS").size(20.0).strong());
-                    ui.label(RichText::new("Registros de pozo").size(12.0).color(MUTE));
-                });
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let shortcut = ui.ctx().format_shortcut(&OPEN_SHORTCUT);
-                    let open = ui
-                        .add_enabled(!busy, primary("Abrir DLIS"))
-                        .on_hover_text(format!("Abrir archivo DLIS ({shortcut})"))
-                        .clicked();
-                    ui.add_space(4.0);
-                    let verify = ui
-                        .add_enabled(
-                            has_file && !busy,
-                            Button::new("Verificar ficha").frame_when_inactive(false),
-                        )
-                        .on_disabled_hover_text("Abre el DLIS correspondiente a la ficha.")
-                        .clicked();
-                    let derived = has_file
-                        && ui
-                            .add_enabled(
-                                !busy,
-                                Button::new("Curvas derivadas").frame_when_inactive(false),
-                            )
-                            .clicked();
-                    let guide = ui
-                        .add(Button::new("Guía").frame_when_inactive(false))
-                        .clicked();
-                    if open {
-                        Some(HeaderAction::Open)
-                    } else if verify {
-                        Some(HeaderAction::Verify)
-                    } else if guide {
-                        Some(HeaderAction::Guide)
-                    } else if derived {
-                        Some(HeaderAction::Derived)
-                    } else {
-                        None
-                    }
-                })
-                .inner
-            })
-            .inner
-        })
-        .inner
-}
-
-fn log_mark(ui: &mut Ui) {
-    let (rect, _) = ui.allocate_exact_size(vec2(34.0, 34.0), egui::Sense::hover());
-    let painter = ui.painter();
-    painter.rect_filled(rect, 8, PALE_TEAL);
-    let point = |x, y| rect.min + vec2(x, y);
-    let ruler = Stroke::new(1.0, TEAL);
-    painter.line_segment([point(9.0, 7.0), point(9.0, 27.0)], ruler);
-    for y in [8.0, 14.0, 20.0, 26.0] {
-        painter.line_segment([point(9.0, y), point(12.0, y)], ruler);
-    }
-    painter.add(egui::Shape::line(
-        vec![
-            point(18.0, 7.0),
-            point(23.0, 11.0),
-            point(16.0, 16.0),
-            point(26.0, 21.0),
-            point(19.0, 27.0),
-        ],
-        Stroke::new(1.8, TEAL),
-    ));
-}
-
-fn welcome(ui: &mut Ui, busy: bool) -> bool {
-    ui.add_space((ui.available_height() * 0.19).clamp(0.0, 118.0));
-    ui.vertical_centered(|ui| {
-        let width = ui.available_width().min(510.0);
-        ui.allocate_ui_with_layout(vec2(width, 0.0), Layout::top_down(Align::Min), |ui| {
-            card()
-                .inner_margin(26)
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    ui.label(RichText::new("Explora un registro de pozo").size(28.0).strong());
-                    ui.add_space(7.0);
-                    ui.label(
-                        RichText::new(
-                            "Elige una curva y haz clic en una muestra para ver su valor y sus bytes originales.",
-                        )
-                        .size(16.0),
-                    );
-                    ui.add_space(17.0);
-                    let click = ui
-                        .add_enabled(!busy, primary("Elegir archivo DLIS"))
-                        .clicked();
-                    ui.add_space(8.0);
-                    quiet(ui, "DLIS v1 · Lectura local, sin modificar el archivo");
-                    click
-                })
-                .inner
-        })
-        .inner
-    })
-    .inner
-}
-
 fn workspace(
     ui: &mut Ui,
     session: &mut Session,
     track: &mut TrackControls,
     copied: &mut Option<(Instant, usize)>,
 ) -> ReadResult<bool> {
-    let catalog = session.catalog();
-    ui.add(Label::new(RichText::new(&catalog.name).size(20.0).strong()).truncate())
-        .on_hover_text(&catalog.name);
+    record_summary(ui, session.catalog());
+    card()
+        .inner_margin(egui::Margin::symmetric(10, 8))
+        .show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            choose_tracks(ui, session, track)
+        })
+        .inner?;
+    ui.add_space(2.0);
+    workspace_status(ui, session.catalog(), track);
+    let compare = track.inspector_visible
+        && egui::Panel::right("inspector")
+            .resizable(true)
+            .default_size((ui.available_width() * 0.29).clamp(272.0, 354.0))
+            .size_range(260.0..=(ui.available_width() * 0.42).clamp(278.0, 460.0))
+            .frame(card().outer_margin(egui::Margin {
+                left: 8,
+                ..egui::Margin::ZERO
+            }))
+            .show(ui, |ui| inspector(ui, session, copied, track))
+            .inner;
+    egui::CentralPanel::default()
+        .frame(card())
+        .show(ui, |ui| {
+            ScrollArea::vertical()
+                .auto_shrink([false, false])
+                .show(ui, |ui| track_panel(ui, session, track))
+                .inner
+        })
+        .inner?;
+    Ok(compare)
+}
+
+fn record_summary(ui: &mut Ui, catalog: &Catalog) {
+    ui.add(Label::new(heading(&catalog.name, 20.0)).truncate())
+        .on_hover_text(format!("{} · Abierto en solo lectura", catalog.name));
     ui.horizontal_wrapped(|ui| {
         quiet(
             ui,
@@ -781,70 +699,47 @@ fn workspace(
             .on_hover_text("El DLIS los marca como cifrados; las curvas públicas siguen visibles.");
         }
     });
-    ui.add_space(4.0);
-    ui.separator();
-    ui.add_space(3.0);
-    choose_tracks(ui, session, track)?;
-    ui.add_space(9.0);
+}
 
-    let content_height = ui.available_height() - 34.0;
-    let right_width = 348.0;
-    let left_width = ui.available_width() - right_width - ui.spacing().item_spacing.x - 4.0;
-    let panel = card();
-    let inset = panel.total_margin().sum();
-    let compare = ui
-        .horizontal_top(|ui| {
-            ui.allocate_ui_with_layout(
-                vec2(left_width, content_height),
-                Layout::top_down(Align::Min),
-                |ui| {
-                    panel
-                        .show(ui, |ui| {
-                            ui.set_width(left_width - inset.x);
-                            track_panel(ui, session, track)
+fn workspace_status(ui: &mut Ui, catalog: &Catalog, track: &mut TrackControls) {
+    let checksums = &catalog.checksums;
+    egui::Panel::bottom("status")
+        .show_separator_line(false)
+        .frame(Frame::new().inner_margin(4))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                if checksums.mismatched > 0 {
+                    let label = format!(
+                        "Integridad: {} de {} sumas de control no coinciden",
+                        integer(checksums.mismatched),
+                        integer(checksums.present),
+                    );
+                    if ui
+                        .button(RichText::new(label).color(AMBER))
+                        .on_hover_text("Ver identidad e integridad en el inspector.")
+                        .clicked()
+                    {
+                        track.inspector_visible = true;
+                        track.inspector_tab = InspectorTab::File;
+                    }
+                } else {
+                    quiet(ui, "Lectura local · El archivo no se modifica");
+                }
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if ui
+                        .add(Button::selectable(track.inspector_visible, "Inspector"))
+                        .on_hover_text(if track.inspector_visible {
+                            "Ocultar el inspector para dar más espacio a las curvas."
+                        } else {
+                            "Mostrar la muestra seleccionada y sus herramientas."
                         })
-                        .inner
-                },
-            )
-            .inner?;
-            let compare = ui
-                .allocate_ui_with_layout(
-                    vec2(right_width, content_height),
-                    Layout::top_down(Align::Min),
-                    |ui| {
-                        panel
-                            .show(ui, |ui| {
-                                let height = content_height - inset.y;
-                                ui.set_width(right_width - inset.x);
-                                ui.set_min_height(height);
-                                ScrollArea::vertical()
-                                    .max_height(height)
-                                    .auto_shrink([false, true])
-                                    .show(ui, |ui| inspector(ui, session, copied, track))
-                                    .inner
-                            })
-                            .inner
-                    },
-                )
-                .inner;
-            Ok::<_, String>(compare)
-        })
-        .inner?;
-    ui.add_space(7.0);
-    let checksums = &session.catalog().checksums;
-    if checksums.mismatched > 0 {
-        ui.label(
-            RichText::new(format!(
-                "Integridad: {} de {} sumas de control no coinciden. Ver detalle en el inspector.",
-                integer(checksums.mismatched),
-                integer(checksums.present),
-            ))
-            .color(AMBER),
-        );
-    } else {
-        quiet(ui, "El archivo se abre en modo de solo lectura.");
-    }
-    Ok(compare)
+                        .clicked()
+                    {
+                        track.inspector_visible = !track.inspector_visible;
+                    }
+                });
+            });
+        });
 }
 
 fn choose_tracks(ui: &mut Ui, session: &mut Session, track: &mut TrackControls) -> ReadResult<()> {
@@ -875,80 +770,19 @@ fn choose_tracks(ui: &mut Ui, session: &mut Session, track: &mut TrackControls) 
             active = curve;
         }
         compare_picker(ui, spec, &mut channels);
-        if let Some(tracks) = spec.triple_combo_tracks()
-            && ui
-                .button("Triple combo")
-                .on_hover_text("Abre GR, RHOB y NPHI del mismo grupo en tres pistas.")
-                .clicked()
-        {
-            channels = tracks.to_vec();
-            active = tracks[0];
-            row = 1;
-            shortcut = true;
-        }
-        let spectral = spec.spectral_tracks();
-        if spectral.len() >= 2
-            && ui
-                .button("Espectro HNGS")
-                .on_hover_text("Abre las curvas HNGS del grupo con unidades reconocidas.")
-                .clicked()
-        {
-            channels.clone_from(&spectral);
+        if let Some((preset, preset_row)) = track_presets(ui, spec) {
+            channels = preset;
             active = channels[0];
-            row = 1;
+            row = preset_row.unwrap_or(row);
             shortcut = true;
         }
-        if spectral.len() >= 2
-            && let Some(corrected) = spec.spectral_corrected_gamma()
-            && corrected != spectral[0]
-            && ui
-                .button("HNGS con HCGR")
-                .on_hover_text("Usa la gamma corregida HCGR en la primera pista, junto con Th, U y K disponibles.")
-                .clicked()
+        if let Some((example_frame, example_channels, example_row)) =
+            track_examples(ui, session, track)
         {
-            channels = spectral;
-            channels[0] = corrected;
-            active = corrected;
-            shortcut = true;
-        }
-        if let Some((example, tracks)) = session.colab_example()
-            && ui
-                .button("Ejemplo de Colab")
-                .on_hover_text(
-                    "Abre COMCEN.001 / lógico 1 en la fila 1, con GR, CALI, CAL2 y DEVI.",
-                )
-                .clicked()
-        {
-            frame = example;
-            channels = tracks.to_vec();
-            active = tracks[0];
-            row = 1;
-            shortcut = true;
-        }
-        if let Some((example, tracks)) = session.density_example()
-            && ui
-                .button("Caso densidad–neutrón")
-                .on_hover_text(
-                    "Abre COMCEN.010 en la fila 1 con RHOB y NPHI, y el cruce densidad–neutrón.",
-                )
-                .clicked()
-        {
-            frame = example;
-            channels = tracks.to_vec();
-            active = tracks[0];
-            row = 1;
-            shortcut = true;
-            track.open_crossplot = Some(CrossplotKind::DensityNeutron);
-            track
-                .scales
-                .entry((example, tracks[1]))
-                .or_insert(track::ScaleMode::Inverted);
-        }
-        if let Some(study) = session.case_study()
-            && ui.button("Ir al caso de GR").clicked()
-        {
-            (frame, active, row) = (study.frame, study.channel, study.row);
-            channels = vec![active];
+            frame = example_frame;
+            channels = example_channels;
+            active = channels[0];
+            row = example_row;
             shortcut = true;
         }
     });
@@ -966,6 +800,7 @@ fn choose_tracks(ui: &mut Ui, session: &mut Session, track: &mut TrackControls) 
         track.profile = None;
         track.qc = None;
         track.unit_copied = None;
+        track.inspector_tab = InspectorTab::Sample;
         if shortcut {
             track.show_raw = false;
         }
@@ -973,12 +808,120 @@ fn choose_tracks(ui: &mut Ui, session: &mut Session, track: &mut TrackControls) 
     Ok(())
 }
 
+fn track_presets(ui: &mut Ui, spec: &FrameInfo) -> Option<(Vec<usize>, Option<usize>)> {
+    let triple = spec.triple_combo_tracks();
+    let spectral = spec.spectral_tracks();
+    let corrected = spec
+        .spectral_corrected_gamma()
+        .filter(|id| spectral.first() != Some(id));
+    if triple.is_none() && spectral.len() < 2 {
+        return None;
+    }
+    ui.vertical(|ui| {
+        quiet(ui, "Conjuntos");
+        ui.menu_button("Plantillas", |ui| {
+            if let Some(tracks) = triple
+                && menu_item(ui, "Triple combo", "GR, RHOB y NPHI del mismo grupo.")
+            {
+                return Some((tracks.to_vec(), Some(1)));
+            }
+            if spectral.len() >= 2 {
+                if menu_item(
+                    ui,
+                    "Espectro HNGS",
+                    "Gamma espectral, torio, uranio y potasio disponibles.",
+                ) {
+                    return Some((spectral, Some(1)));
+                }
+                if let Some(id) = corrected
+                    && menu_item(
+                        ui,
+                        "HNGS con HCGR",
+                        "Usa la gamma corregida HCGR en la primera pista.",
+                    )
+                {
+                    let mut tracks = spectral;
+                    tracks[0] = id;
+                    return Some((tracks, None));
+                }
+            }
+            None
+        })
+        .inner
+        .flatten()
+    })
+    .inner
+}
+
+fn track_examples(
+    ui: &mut Ui,
+    session: &Session,
+    track: &mut TrackControls,
+) -> Option<(usize, Vec<usize>, usize)> {
+    let colab = session.colab_example();
+    let density = session.density_example();
+    let study = session.case_study();
+    if colab.is_none() && density.is_none() && study.is_none() {
+        return None;
+    }
+    ui.vertical(|ui| {
+        quiet(ui, "Aprender");
+        ui.menu_button("Casos de estudio", |ui| {
+            if let Some((frame, channels)) = colab
+                && menu_item(
+                    ui,
+                    "Ejemplo de Colab",
+                    "COMCEN.001 · GR, CALI, CAL2 y DEVI.",
+                )
+            {
+                return Some((frame, channels.to_vec(), 1));
+            }
+            if let Some((frame, channels)) = density
+                && menu_item(
+                    ui,
+                    "Caso densidad–neutrón",
+                    "COMCEN.010 · RHOB, NPHI y su gráfico de cruce.",
+                )
+            {
+                track.open_crossplot = Some(CrossplotKind::DensityNeutron);
+                track
+                    .scales
+                    .entry((frame, channels[1]))
+                    .or_insert(track::ScaleMode::Inverted);
+                return Some((frame, channels.to_vec(), 1));
+            }
+            if let Some(study) = study
+                && menu_item(
+                    ui,
+                    "Ir al caso de GR",
+                    "Inspecciona el posible hueco y sus bytes originales.",
+                )
+            {
+                return Some((study.frame, vec![study.channel], study.row));
+            }
+            None
+        })
+        .inner
+        .flatten()
+    })
+    .inner
+}
+
+fn menu_item(ui: &mut Ui, title: &str, description: &str) -> bool {
+    let clicked = ui.button(title).on_hover_text(description).clicked();
+    if clicked {
+        ui.close();
+    }
+    clicked
+}
+
 fn frame_picker(ui: &mut Ui, catalog: &Catalog, mut selected: usize) -> usize {
     let label = |frame: &FrameInfo| format!("{} / lógico {}", frame.label, frame.logical_file);
     ui.vertical(|ui| {
         quiet(ui, "Grupo de curvas");
         ComboBox::from_id_salt("frame")
-            .width(210.0)
+            .width(172.0)
+            .height(340.0)
             .truncate()
             .selected_text(label(&catalog.frames[selected]))
             .show_ui(ui, |ui| {
@@ -1014,7 +957,7 @@ fn single_curve_picker(
         },
     );
     ui.vertical(|ui| {
-        quiet(ui, "Ver una curva");
+        quiet(ui, "Curva individual");
         ComboBox::from_id_salt("channel")
             .width(128.0)
             .height(340.0)
@@ -1028,6 +971,7 @@ fn single_curve_picker(
                 );
                 let needle = filter.trim().to_lowercase();
                 let mut selected = None;
+                let mut found = false;
                 for (id, channel) in frame.channels.iter().enumerate() {
                     let family = channel_family(&channel.name, channel.unit.as_deref());
                     let searchable = format!(
@@ -1041,6 +985,7 @@ fn single_curve_picker(
                     if !needle.is_empty() && !searchable.contains(&needle) {
                         continue;
                     }
+                    found = true;
                     if ui
                         .selectable_label(single == Some(id), channel_label(channel))
                         .on_hover_text(format!(
@@ -1051,6 +996,9 @@ fn single_curve_picker(
                     {
                         selected = Some(id);
                     }
+                }
+                if !found {
+                    quiet(ui, "Ninguna curva coincide con el filtro.");
                 }
                 selected
             })
@@ -1079,112 +1027,95 @@ fn compare_picker(ui: &mut Ui, spec: &FrameInfo, channels: &mut Vec<usize>) {
     if spec.channels.len() < 2 {
         return;
     }
-    ComboBox::from_id_salt("compare")
-        .height(310.0)
-        .selected_text(if channels.len() == 1 {
-            "Comparar curvas".to_owned()
-        } else {
-            format!("Comparar curvas ({})", channels.len())
-        })
-        .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
-        .show_ui(ui, |ui| {
-            quiet(ui, "Elige hasta cuatro pistas.");
-            for (channel, metadata) in spec.channels.iter().enumerate() {
-                let mut visible = channels.contains(&channel);
-                let can_change = if visible {
-                    channels.len() > 1
-                } else {
-                    channels.len() < track::MAX_TRACKS
-                };
-                if ui
-                    .add_enabled(
-                        can_change,
-                        egui::Checkbox::new(&mut visible, channel_label(metadata)),
-                    )
-                    .on_hover_text(format!(
-                        "Origen {} · copia {}",
-                        metadata.origin, metadata.copy
-                    ))
-                    .changed()
-                {
-                    if visible {
-                        channels.push(channel);
+    ui.vertical(|ui| {
+        quiet(ui, "Pistas en paralelo");
+        ComboBox::from_id_salt("compare")
+            .height(310.0)
+            .selected_text(if channels.len() == 1 {
+                "Comparar curvas".to_owned()
+            } else {
+                format!("Comparar curvas ({})", channels.len())
+            })
+            .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
+            .show_ui(ui, |ui| {
+                quiet(ui, "Elige hasta cuatro pistas.");
+                for (channel, metadata) in spec.channels.iter().enumerate() {
+                    let mut visible = channels.contains(&channel);
+                    let can_change = if visible {
+                        channels.len() > 1
                     } else {
-                        channels.retain(|&id| id != channel);
+                        channels.len() < track::MAX_TRACKS
+                    };
+                    if ui
+                        .add_enabled(
+                            can_change,
+                            egui::Checkbox::new(&mut visible, channel_label(metadata)),
+                        )
+                        .on_hover_text(format!(
+                            "Origen {} · copia {}",
+                            metadata.origin, metadata.copy
+                        ))
+                        .changed()
+                    {
+                        if visible {
+                            channels.push(channel);
+                        } else {
+                            channels.retain(|&id| id != channel);
+                        }
                     }
                 }
-            }
-        });
+            });
+    });
 }
 
 fn track_panel(ui: &mut Ui, session: &mut Session, track: &mut TrackControls) -> ReadResult<()> {
     let mut full_profile = track.profile.is_some();
     let frame = session.frame();
-    ui.horizontal_wrapped(|ui| {
-        let title = match (frame.axis, session.tracks().len() == 1) {
-            (AxisKind::MeasuredDepth, true) => "Pista de profundidad",
-            (AxisKind::MeasuredDepth, false) => "Curvas por profundidad",
-            (AxisKind::Time, true) => "Pista de tiempo",
-            (AxisKind::Time, false) => "Curvas por tiempo",
-        };
-        ui.label(RichText::new(title).size(19.0).strong());
-        ui.add_space(6.0);
-        ui.selectable_value(&mut full_profile, false, "Tramo");
-        ui.selectable_value(&mut full_profile, true, "Perfil completo");
-        if frame.spectral_pair().is_some()
-            && ui
-                .button("Th–K")
-                .on_hover_text("Compara torio y potasio y consulta sus lecturas originales.")
-                .clicked()
-        {
-            track.open_crossplot = Some(CrossplotKind::ThoriumPotassium);
-        }
-        if frame.density_neutron_pair().is_some()
-            && ui
-                .button("Densidad–neutrón")
-                .on_hover_text("Compara densidad y neutrón y consulta sus lecturas originales.")
-                .clicked()
-        {
-            track.open_crossplot = Some(CrossplotKind::DensityNeutron);
-        }
-    });
-    quiet(
-        ui,
-        format!(
-            "Intervalo del grupo: {}–{}{}",
-            decimal(frame.min_depth, 3),
-            decimal(frame.max_depth, 3),
-            unit_suffix(frame.depth.unit.as_deref()),
-        ),
+    let title = match frame.axis {
+        AxisKind::MeasuredDepth => "Curvas por profundidad",
+        AxisKind::Time => "Curvas por tiempo",
+    };
+    let interval = format!(
+        "Intervalo del grupo: {}–{}{}",
+        decimal(frame.min_depth, 3),
+        decimal(frame.max_depth, 3),
+        unit_suffix(frame.depth.unit.as_deref()),
     );
-    let mut show_raw = track.show_raw;
-    if session
-        .tracks()
-        .iter()
-        .any(|window| session.is_study_channel(window.channel))
-    {
-        ui.checkbox(&mut show_raw, "Dibujar −999,25 en la escala")
-            .on_hover_text("Si se oculta, aparece un hueco. El valor y los bytes se conservan.");
-    }
-    let scale_changed = track.scale_picker(ui, session);
-    if show_raw != track.show_raw || scale_changed {
-        track.profile = None;
-    }
+    let compact = ui.available_width() < 565.0;
+    ui.horizontal_wrapped(|ui| {
+        let title = if compact { frame.axis.label() } else { title };
+        ui.label(heading(title, 17.0)).on_hover_text(&interval);
+        ui.separator();
+        if ui
+            .add(Button::selectable(!full_profile, "Tramo"))
+            .on_hover_text("Muestras individuales del tramo seleccionado.")
+            .clicked()
+        {
+            full_profile = false;
+        }
+        if ui
+            .add(Button::selectable(full_profile, "Perfil completo"))
+            .on_hover_text("Vista general con los extremos por franja del eje.")
+            .clicked()
+        {
+            full_profile = true;
+        }
+        ui.separator();
+        crossplot_picker(ui, session, track);
+        track.graph_settings(ui, session);
+    });
     if full_profile {
         if track.profile.is_none() {
-            track.profile = Some(track::Profile::read(session, track, show_raw)?);
+            track.profile = Some(track::Profile::read(session, track, track.show_raw)?);
         }
-        quiet(
-            ui,
-            "Mínimo y máximo por franja del eje. Haz clic para acercarte a una muestra.",
-        );
+        quiet(ui, interval);
     } else {
         track.profile = None;
         navigate(ui, session, &mut track.row_input)?;
     }
-    track.show_raw = show_raw;
-    ui.add_space(8.0);
-    let plot_height = (ui.available_height() - 34.0).max(154.0);
+    ui.add_space(4.0);
+    let show_hint = ui.available_height() >= 280.0;
+    let plot_height = (ui.available_height() - if show_hint { 24.0 } else { 3.0 }).max(188.0);
     if let Some(pick) = track::plot(ui, session, track, plot_height) {
         if let Some(row) = pick.row {
             if full_profile {
@@ -1196,16 +1127,51 @@ fn track_panel(ui: &mut Ui, session: &mut Session, track: &mut TrackControls) ->
         } else {
             session.select_visible_on(pick.track, session.selected_index());
         }
+        track.inspector_tab = InspectorTab::Sample;
         track.row_input = session.selected().row.to_string();
         ui.ctx().request_repaint();
     }
-    if !full_profile {
+    if show_hint {
         quiet(
             ui,
-            "Haz clic en una muestra para ver sus bytes. Las flechas recorren el tramo.",
+            if full_profile {
+                "Mínimos y máximos por franja. Haz clic para abrir el tramo de una muestra."
+            } else {
+                "Clic en una muestra para inspeccionarla · ↑ ↓ para recorrer el tramo"
+            },
         );
     }
     Ok(())
+}
+
+fn crossplot_picker(ui: &mut Ui, session: &Session, track: &mut TrackControls) {
+    let frame = session.frame();
+    let spectral = frame.spectral_pair().is_some();
+    let density = frame.density_neutron_pair().is_some();
+    if spectral || density {
+        ui.menu_button("Cruces", |ui| {
+            if spectral
+                && menu_item(
+                    ui,
+                    "Torio–potasio (Th–K)",
+                    "Compara torio y potasio y consulta sus lecturas originales.",
+                )
+            {
+                track.open_crossplot = Some(CrossplotKind::ThoriumPotassium);
+            }
+            if density
+                && menu_item(
+                    ui,
+                    "Densidad–neutrón",
+                    "Compara densidad y neutrón y consulta sus lecturas originales.",
+                )
+            {
+                track.open_crossplot = Some(CrossplotKind::DensityNeutron);
+            }
+        })
+        .response
+        .on_hover_text("Abrir un gráfico de cruce.");
+    }
 }
 
 fn navigate(ui: &mut Ui, session: &mut Session, row_input: &mut String) -> ReadResult<()> {
@@ -1214,24 +1180,19 @@ fn navigate(ui: &mut Ui, session: &mut Session, row_input: &mut String) -> ReadR
     let last = first + samples.len() - 1;
     let half = samples.len().div_ceil(2);
     let total = session.frame().row_count;
-    quiet(
-        ui,
-        format!(
-            "Filas {}–{} de {}",
-            integer(first),
-            integer(last),
-            integer(total)
-        ),
-    );
     let target = ui
         .horizontal_wrapped(|ui| {
-            let prev = ui.add_enabled(first > 1, Button::new("Tramo anterior"));
-            let next = ui.add_enabled(last < total, Button::new("Tramo siguiente"));
+            let prev = ui
+                .add_enabled(first > 1, Button::new("‹ Anterior"))
+                .on_hover_text("Tramo anterior");
+            let next = ui
+                .add_enabled(last < total, Button::new("Siguiente ›"))
+                .on_hover_text("Tramo siguiente");
             ui.add_space(4.0);
-            ui.label("Fila");
+            quiet(ui, "Ir a la fila");
             let input = ui.add(
                 TextEdit::singleline(row_input)
-                    .desired_width(66.0)
+                    .desired_width(60.0)
                     .background_color(PAPER)
                     .char_limit(16),
             );
@@ -1243,6 +1204,10 @@ fn navigate(ui: &mut Ui, session: &mut Session, row_input: &mut String) -> ReadR
             let jump = ui
                 .add_enabled(row.is_some(), Button::new("Ir"))
                 .on_disabled_hover_text(format!("Escribe una fila entre 1 y {total}, sin puntos."));
+            quiet(
+                ui,
+                format!("{}–{} / {}", integer(first), integer(last), integer(total)),
+            );
             if prev.clicked() {
                 Some(first.saturating_sub(half))
             } else if next.clicked() {
@@ -1259,6 +1224,7 @@ fn navigate(ui: &mut Ui, session: &mut Session, row_input: &mut String) -> ReadR
     if let Some(row) = target {
         session.go_to(session.active_track(), row)?;
         *row_input = session.selected().row.to_string();
+        ui.ctx().request_repaint();
     }
     Ok(())
 }
@@ -1269,22 +1235,71 @@ fn inspector(
     copied: &mut Option<(Instant, usize)>,
     track: &mut TrackControls,
 ) -> bool {
+    ui.set_min_size(ui.available_size());
+    ui.horizontal_wrapped(|ui| {
+        ui.label(heading("Inspector", 17.0));
+        quiet(ui, format!("Fila {}", integer(session.selected().row)));
+    });
+    ui.horizontal_wrapped(|ui| {
+        for (tab, label, description) in [
+            (
+                InspectorTab::Sample,
+                "Muestra",
+                "Valor, bytes y origen de la lectura.",
+            ),
+            (
+                InspectorTab::Analysis,
+                "Análisis",
+                "Control de calidad, cálculos y comparación.",
+            ),
+            (
+                InspectorTab::File,
+                "Archivo",
+                "Integridad, identidad y auditoría.",
+            ),
+        ] {
+            if ui
+                .add(Button::selectable(track.inspector_tab == tab, label))
+                .on_hover_text(description)
+                .clicked()
+            {
+                track.inspector_tab = tab;
+            }
+        }
+    });
+    ui.separator();
+    ScrollArea::vertical()
+        .id_salt(match track.inspector_tab {
+            InspectorTab::Sample => "sample",
+            InspectorTab::Analysis => "analysis",
+            InspectorTab::File => "file",
+        })
+        .auto_shrink([false, false])
+        .show(ui, |ui| match track.inspector_tab {
+            InspectorTab::Sample => {
+                sample_inspector(ui, session, copied, track);
+                false
+            }
+            InspectorTab::Analysis => analysis_inspector(ui, session, track),
+            InspectorTab::File => {
+                file_inspector(ui, session, track);
+                false
+            }
+        })
+        .inner
+}
+
+fn sample_inspector(
+    ui: &mut Ui,
+    session: &Session,
+    copied: &mut Option<(Instant, usize)>,
+    track: &mut TrackControls,
+) {
     let show_raw = track.show_raw;
     let sample = session.selected();
     let source = &sample.evidence;
     let frame = session.frame();
     let curve = session.channel();
-    ui.label(RichText::new("Evidencia de la muestra").size(19.0).strong());
-    quiet(
-        ui,
-        format!(
-            "Fila {}  ·  {} / {}",
-            integer(sample.row),
-            frame.label,
-            curve.name
-        ),
-    );
-    ui.add_space(10.0);
     let depth = format!(
         "{}{}",
         decimal(sample.depth, 6),
@@ -1295,49 +1310,68 @@ fn inspector(
         decimal(sample.value, 6),
         unit_suffix(curve.unit.as_deref())
     );
-    ui.horizontal_wrapped(|ui| {
-        ui.vertical(|ui| {
-            quiet(ui, format!("{} ({})", frame.axis.label(), frame.depth.name));
-            ui.label(RichText::new(depth).size(20.0).strong())
-                .on_hover_text(sample.depth.to_string());
-        });
-        ui.add_space(9.0);
-        ui.vertical(|ui| {
-            quiet(ui, format!("Valor leído ({})", curve.name));
-            ui.label(RichText::new(value).size(20.0).strong())
-                .on_hover_text(sample.value.to_string());
-        });
+    theme::inset().show(ui, |ui| {
+        ui.set_min_width(ui.available_width());
+        quiet(ui, format!("Valor leído · {}", curve.name));
+        ui.label(
+            RichText::new(value)
+                .monospace()
+                .size(20.0)
+                .color(theme::track_color(session.active_track())),
+        )
+        .on_hover_text(sample.value.to_string());
+        quiet(ui, format!("{} · {}", frame.axis.label(), frame.depth.name));
+        ui.label(RichText::new(depth).monospace().size(15.0))
+            .on_hover_text(sample.depth.to_string());
     });
-    if ui
-        .small_button("Copiar ficha de unidad")
-        .on_hover_text("Copia el valor, la unidad, la conversión y su factor sin alterar el dato.")
-        .clicked()
-    {
-        ui.ctx()
-            .copy_text(session.unit_card(session.channel_id(), sample));
-        track.unit_copied = Some((Instant::now(), source.value_offset));
+    let mut copied_now = false;
+    theme::inset().show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        theme::eyebrow(ui, "BYTES ORIGINALES");
+        let hex = hex_bytes(&source.value_bytes);
+        ui.label(RichText::new(&hex).monospace().size(21.0).strong());
+        let location = physical_location(source.value_offset, &source.value_parts);
+        ui.label(RichText::new(location).monospace().color(MUTE));
+        ui.horizontal_wrapped(|ui| {
+            if ui.button("Copiar bytes").clicked() {
+                ui.ctx().copy_text(hex.clone());
+            }
+            if ui.button("Copiar ficha").clicked() {
+                ui.ctx().copy_text(session.evidence_card(show_raw));
+                copied_now = true;
+            }
+        });
+        quiet(
+            ui,
+            if source.value_parts.is_empty() {
+                "El offset cuenta bytes desde el inicio del archivo."
+            } else {
+                "El valor cruza segmentos. Los intervalos excluyen su extremo final."
+            },
+        );
+    });
+    if copied_now {
+        *copied = Some((Instant::now(), source.value_offset));
     }
-    if track.unit_copied.is_some_and(|(at, offset)| {
+    if copied.is_some_and(|(at, offset)| {
         offset == source.value_offset && at.elapsed() < Duration::from_secs(2)
     }) {
-        ui.label(RichText::new("Ficha de unidad copiada al portapapeles.").color(TEAL));
+        ui.label(RichText::new("Ficha copiada al portapapeles.").color(TEAL));
         ui.ctx().request_repaint_after(Duration::from_secs(2));
     }
-    ui.add_space(8.0);
     if session.possible_gap(sample) {
         Frame::new()
             .fill(PALE_AMBER)
-            .corner_radius(6)
+            .corner_radius(8)
             .inner_margin(9)
             .show(ui, |ui| {
-                ui.label(RichText::new("Posible hueco").strong().color(AMBER));
+                ui.label(heading("Posible hueco", 13.0).color(AMBER));
                 ui.label(if show_raw {
                     "La pista dibuja el valor en la escala; los bytes se conservan."
                 } else {
                     "La pista omite el valor de la escala; los bytes se conservan."
                 });
             });
-        ui.add_space(8.0);
     } else if !sample.value.is_finite() {
         quiet(
             ui,
@@ -1353,157 +1387,78 @@ fn inspector(
         && sample.value.is_finite()
         && sample.value < 0.0
     {
-        Frame::new()
-            .fill(PALE_AMBER)
-            .corner_radius(6)
-            .inner_margin(9)
-            .show(ui, |ui| {
-                ui.label(RichText::new("Uranio negativo").strong().color(AMBER));
-                ui.label(
-                    "El visor conserva el valor guardado. Para explicar el signo \
-                     hace falta revisar la medición y su procesamiento.",
-                );
-            });
-        ui.add_space(8.0);
-    }
-    let mut copied_now = false;
-    Frame::new()
-        .fill(PALE_TEAL)
-        .corner_radius(8)
-        .inner_margin(10)
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.label(RichText::new("Bytes originales").strong());
-            let hex = hex_bytes(&source.value_bytes);
-            ui.label(RichText::new(&hex).monospace().size(21.0).strong());
-            ui.horizontal_wrapped(|ui| {
-                let location = physical_location(source.value_offset, &source.value_parts);
-                ui.label(RichText::new(location).monospace());
-                if ui.small_button("Copiar bytes").clicked() {
-                    ui.ctx().copy_text(hex.clone());
-                }
-                if ui.small_button("Copiar ficha").clicked() {
-                    ui.ctx().copy_text(session.evidence_card(show_raw));
-                    copied_now = true;
-                }
-            });
-            quiet(
-                ui,
-                if source.value_parts.is_empty() {
-                    "El offset cuenta bytes desde el inicio del archivo."
-                } else {
-                    "El valor cruza segmentos. Los intervalos excluyen su extremo final."
-                },
-            );
+        Frame::new().fill(PALE_AMBER).corner_radius(8).inner_margin(10).show(ui, |ui| {
+            ui.label(heading("Uranio negativo", 14.0).color(AMBER));
+            ui.label("El visor conserva el valor guardado. Para explicar el signo hace falta revisar la medición y su procesamiento.");
         });
-    if copied_now {
-        *copied = Some((Instant::now(), source.value_offset));
     }
-    if copied.is_some_and(|(at, offset)| {
-        offset == source.value_offset && at.elapsed() < Duration::from_secs(2)
-    }) {
-        ui.label(RichText::new("Ficha copiada al portapapeles.").color(TEAL));
-        ui.ctx().request_repaint_after(Duration::from_secs(2));
-    }
-    if track
-        .audit_copied
-        .is_some_and(|at| at.elapsed() < Duration::from_secs(2))
-    {
-        ui.label(RichText::new("Auditoría copiada al portapapeles.").color(TEAL));
-        ui.ctx().request_repaint_after(Duration::from_secs(2));
-    }
-    let compare = ui
-        .horizontal_wrapped(|ui| {
-            let compare = ui
-                .button("Buscar coincidencias")
-                .on_hover_text("Coteja toda esta curva con otras del DLIS, byte a byte.")
-                .clicked();
-            if ui
-                .add_enabled(
-                    track.vsh.export_available,
-                    Button::new("Exportar curva original"),
-                )
-                .on_hover_text(
-                    "Guarda un CSV con todas las lecturas, incluso las omitidas por la escala.",
-                )
-                .clicked()
-            {
-                track.export_reading = true;
-            }
-            if ui
-                .small_button("Copiar auditoría")
-                .on_hover_text("Copia las acciones de la sesión con archivo, hash y hora Unix.")
-                .clicked()
-            {
-                ui.ctx().copy_text(session.audit_csv());
-                track.audit_copied = Some(Instant::now());
-            }
-            if ui
-                .small_button("Guardar auditoría")
-                .on_hover_text("Guarda el registro en un CSV nuevo.")
-                .clicked()
-            {
-                track.audit_requested = true;
-            }
-            compare
-        })
-        .inner;
-    vsh_section(ui, session, &mut track.vsh);
-    qc_section(ui, session, track);
     ui.add_space(8.0);
-    egui::CollapsingHeader::new("Cómo se leyó")
-        .default_open(true)
-        .show(ui, |ui| {
-            detail(ui, "Registro visible", offset(source.visible_record_offset));
-            detail(ui, "Segmento de FRAMENO", offset(source.segment_offset));
-            detail(
-                ui,
-                "Número grabado",
+    egui::CollapsingHeader::new("Cómo se leyó").show(ui, |ui| {
+        if ui
+            .button("Copiar ficha de unidad")
+            .on_hover_text("Copia el valor, la unidad y su factor de conversión.")
+            .clicked()
+        {
+            ui.ctx()
+                .copy_text(session.unit_card(session.channel_id(), sample));
+            track.unit_copied = Some((Instant::now(), source.value_offset));
+        }
+        if track.unit_copied.is_some_and(|(at, offset)| {
+            offset == source.value_offset && at.elapsed() < Duration::from_secs(2)
+        }) {
+            ui.colored_label(TEAL, "Ficha de unidad copiada al portapapeles.");
+            ui.ctx().request_repaint_after(Duration::from_secs(2));
+        }
+        detail(ui, "Registro visible", offset(source.visible_record_offset));
+        detail(ui, "Segmento de FRAMENO", offset(source.segment_offset));
+        detail(
+            ui,
+            "Número grabado",
+            format!(
+                "{} · empieza en {}",
+                sample.frame_number,
+                offset(source.frame_number_offset)
+            ),
+        );
+        detail(
+            ui,
+            "Bytes del eje en",
+            physical_location(source.depth_offset, &source.depth_parts),
+        );
+        detail(
+            ui,
+            "Posición en fila",
+            format!("+{} bytes", curve.position_in_row),
+        );
+        detail(
+            ui,
+            "Dimensión",
+            if curve.scalar {
+                "escalar".to_string()
+            } else if curve.dimension.is_empty() {
+                "sin declarar (no escalar)".to_string()
+            } else {
                 format!(
-                    "{} · empieza en {}",
-                    sample.frame_number,
-                    offset(source.frame_number_offset)
-                ),
-            );
-            detail(
-                ui,
-                "Bytes del eje en",
-                physical_location(source.depth_offset, &source.depth_parts),
-            );
-            detail(
-                ui,
-                "Posición en fila",
-                format!("+{} bytes", curve.position_in_row),
-            );
-            detail(
-                ui,
-                "Dimensión",
-                if curve.scalar {
-                    "escalar".to_string()
-                } else if curve.dimension.is_empty() {
-                    "sin declarar (no escalar)".to_string()
-                } else {
-                    format!(
-                        "{:?} · {} elementos",
-                        curve.dimension,
-                        curve.dimension.iter().product::<usize>()
-                    )
-                },
-            );
-            detail(
-                ui,
-                "Representación",
-                format!(
-                    "{} ({:02X})",
-                    curve.representation, curve.representation_code
-                ),
-            );
-            detail(ui, "Offset del código", offset(curve.code_offset));
-            if let Some(position) = curve.unit_offset {
-                detail(ui, "Offset de la unidad", offset(position));
-            }
-            show_channel_metadata(ui, curve);
-        });
+                    "{:?} · {} elementos",
+                    curve.dimension,
+                    curve.dimension.iter().product::<usize>()
+                )
+            },
+        );
+        detail(
+            ui,
+            "Representación",
+            format!(
+                "{} ({:02X})",
+                curve.representation, curve.representation_code
+            ),
+        );
+        detail(ui, "Offset del código", offset(curve.code_offset));
+        if let Some(position) = curve.unit_offset {
+            detail(ui, "Offset de la unidad", offset(position));
+        }
+        show_channel_metadata(ui, curve);
+    });
     egui::CollapsingHeader::new("Bits e identidad del grupo").show(ui, |ui| {
         quiet(
             ui,
@@ -1544,6 +1499,37 @@ fn inspector(
             ),
         );
     }
+}
+
+fn analysis_inspector(ui: &mut Ui, session: &Session, track: &mut TrackControls) -> bool {
+    theme::eyebrow(ui, "CURVA ACTIVA");
+    quiet(
+        ui,
+        "Compara la curva, revisa su calidad o exporta las lecturas originales.",
+    );
+    let compare = ui
+        .button("Buscar coincidencias")
+        .on_hover_text("Coteja toda esta curva con otras del DLIS, byte a byte.")
+        .clicked();
+    if ui
+        .add_enabled(
+            track.vsh.export_available,
+            Button::new("Exportar curva original"),
+        )
+        .on_hover_text("Guarda un CSV con todas las lecturas, incluso las omitidas por la escala.")
+        .clicked()
+    {
+        track.export_reading = true;
+    }
+    ui.separator();
+    qc_section(ui, session, track);
+    vsh_section(ui, session, &mut track.vsh);
+    compare
+}
+
+fn file_inspector(ui: &mut Ui, session: &Session, track: &mut TrackControls) {
+    theme::eyebrow(ui, "IDENTIDAD E INTEGRIDAD");
+    integrity(ui, session.catalog(), session.case_study().is_some());
     let skipped = &session.catalog().skipped_frames;
     if !skipped.is_empty() {
         egui::CollapsingHeader::new("Grupos sin gráfica").show(ui, |ui| {
@@ -1555,8 +1541,29 @@ fn inspector(
             }
         });
     }
-    integrity(ui, session.catalog(), session.case_study().is_some());
-    compare
+    ui.separator();
+    theme::eyebrow(ui, "AUDITORÍA DE SESIÓN");
+    quiet(ui, "Registro de acciones con archivo, huella y hora Unix.");
+    ui.horizontal_wrapped(|ui| {
+        if ui.small_button("Copiar auditoría").clicked() {
+            ui.ctx().copy_text(session.audit_csv());
+            track.audit_copied = Some(Instant::now());
+        }
+        if ui
+            .small_button("Guardar auditoría")
+            .on_hover_text("Guarda el registro en un CSV nuevo.")
+            .clicked()
+        {
+            track.audit_requested = true;
+        }
+    });
+    if track
+        .audit_copied
+        .is_some_and(|at| at.elapsed() < Duration::from_secs(2))
+    {
+        ui.colored_label(TEAL, "Auditoría copiada al portapapeles.");
+        ui.ctx().request_repaint_after(Duration::from_secs(2));
+    }
 }
 
 fn show_channel_metadata(ui: &mut Ui, curve: &ChannelInfo) {
@@ -1888,7 +1895,7 @@ fn vsh_section(ui: &mut Ui, session: &Session, vsh: &mut VshControls) {
                         .id_salt("vsh_gr_min")
                         .desired_width(64.0)
                         .hint_text("ej. 20")
-                        .background_color(Color32::WHITE)
+                        .background_color(PAPER)
                         .char_limit(16),
                 );
                 ui.label("GRmax");
@@ -1897,7 +1904,7 @@ fn vsh_section(ui: &mut Ui, session: &Session, vsh: &mut VshControls) {
                         .id_salt("vsh_gr_max")
                         .desired_width(64.0)
                         .hint_text("ej. 150")
-                        .background_color(Color32::WHITE)
+                        .background_color(PAPER)
                         .char_limit(16),
                 );
                 ui.label(curve.unit.as_deref().unwrap_or("gAPI"));
@@ -2094,10 +2101,10 @@ fn vsh_result_ui(ui: &mut Ui, session: &Session, vsh: &mut VshControls) {
 }
 
 fn integrity(ui: &mut Ui, catalog: &Catalog, matches_rea: bool) {
-    egui::CollapsingHeader::new("Identidad e integridad del archivo").show(ui, |ui| {
+    theme::inset().show(ui, |ui| {
         let checksums = &catalog.checksums;
         ui.label(format!("{} bytes · SHA-256", integer(catalog.bytes)));
-        ui.monospace(&catalog.sha256);
+        ui.add(Label::new(RichText::new(&catalog.sha256).monospace()).wrap());
         ui.label(format!(
             "Comparación de segmentos (RP66): {} sumas presentes, {} discrepancias.",
             integer(checksums.present),
@@ -2124,23 +2131,4 @@ fn detail(ui: &mut Ui, label: &str, value: impl Into<RichText>) {
         quiet(ui, label);
         ui.monospace(value);
     });
-}
-
-fn card() -> Frame {
-    Frame::new()
-        .fill(Color32::WHITE)
-        .stroke(Stroke::new(1.0, GRID))
-        .corner_radius(10)
-        .inner_margin(14)
-}
-
-fn primary(text: &str) -> Button<'_> {
-    Button::new(RichText::new(text).strong().color(Color32::WHITE))
-        .fill(TEAL)
-        .corner_radius(7)
-        .min_size(vec2(104.0, 32.0))
-}
-
-fn quiet(ui: &mut Ui, text: impl Into<String>) {
-    ui.label(RichText::new(text.into()).color(MUTE));
 }

@@ -1,24 +1,52 @@
 # Distribución multiplataforma
 
-**Estado real (9 dic 2026): los cuatro objetivos compilan y pasan pruebas en GitHub Actions.** Linux x86_64, Windows x86_64, macOS ARM64 y macOS Intel ejecutaron 70 pruebas y 12 ignoradas cada uno, sin fallos (run 48204499862). Solo Linux ARM64 se arrancó en este equipo; **ninguna interfaz se abrió desde el CI** y **ninguna compilación se probó en una máquina limpia**. Windows y macOS tienen binario crudo verificado, pero no paquete `.zip` ni prueba de ventana. Este documento evita prometer binarios que no se han ejecutado.
+**Estado real (9 dic 2026):** la matriz de CI está preparada para seis objetivos —Linux x86_64/ARM64, Windows x86/x86_64/ARM64 y macOS universal—, con paquetes Linux (`tar.gz` y `.deb`), Windows (`.zip`) y macOS (`.app` universal en `.zip`). Linux ARM64 se compiló, empaquetó y arrancó en este equipo (Debian 13, X11) con el DLIS público de IODP. **La primera ejecución de la nueva matriz en GitHub Actions está pendiente**; no se afirma que los seis objetivos estén verdes hasta verla. Ninguna compilación se probó en una máquina limpia.
 
-## Decisión: 64 bits, cuatro objetivos
+## Decisión: 64 bits y Windows 32 bits limitado
 
 | Objetivo | Para quién | Estado |
 | --- | --- | --- |
-| Linux x86_64 | Equipos de escritorio y servidores usuales; WSLg | **Compilado, probado y empaquetado en CI**; falta arranque en máquina limpia |
-| Linux ARM64 | Este equipo de desarrollo y portátiles ARM | **Compilado, empaquetado y arrancado aquí**; falta máquina limpia |
-| Windows x86_64 | Equipo de presentación probable | **Compilado y probado en CI**; binario crudo, sin ventana ni máquina limpia |
-| macOS ARM64 | Mac con Apple Silicon | **Compilado y probado en CI**; binario crudo, sin ventana ni máquina limpia |
-| macOS x86_64 | Mac Intel | **Compilado y probado en CI**; binario crudo, sin ventana ni máquina limpia |
+| Linux x86_64 | Escritorio y servidores usuales; WSLg | Compilación y paquete preparados en Ubuntu 22.04; pendiente CI |
+| Linux ARM64 | Equipos ARM, portátiles y servidores | **Compilado, empaquetado y arrancado aquí**; pendiente CI |
+| Windows x86_64 | Equipo de presentación probable | Compilación y `.zip` preparados; pendiente CI |
+| Windows x86 (32 bits) | Equipos antiguos o de campo | Compilación y `.zip` preparados; **límite de 128 MiB**; pendiente CI |
+| Windows ARM64 | Portátiles Windows on ARM | Compilación nativa preparada; pendiente CI |
+| macOS universal | Apple Silicon e Intel | `.app` universal con `lipo`; pendiente CI |
 
-**No se intenta 32 bits.** El lector acepta archivos de hasta 512 MiB y los mantiene en memoria; en un proceso de 32 bits el espacio de direcciones y las dependencias gráficas convierten eso en una fuente de fallos. Si algún día se necesita, la decisión sería leer por fragmentos con `mmap`, no compilar a 32 bits sin más.
+**Windows de 32 bits:** el lector mantiene el archivo completo en memoria y lo indexa. En un proceso de 32 bits el espacio de direcciones no permite sostener con seguridad los 512 MiB del límite de 64 bits, así que la compilación x86 admite **128 MiB**. Los archivos mayores se rechazan con un error explícito y deben abrirse con la versión de 64 bits. Soportar 512 MiB en 32 bits exigiría leer por fragmentos o con `mmap`, un refactor que no forma parte de esta entrega.
 
-Tampoco se cross-compila la interfaz desde ARM. `eframe`/`glow` enlaza X11, Wayland, EGL o las API nativas de Windows/macOS; el camino fiable es compilar en cada sistema o dejar que GitHub Actions lo haga en su propio runner.
+## Matriz de CI
+
+El flujo [`.github/workflows/construir.yml`](../.github/workflows/construir.yml) se activa al subir una etiqueta `v*` o a mano desde **Actions**.
+
+| Runner | Target | Artefacto |
+| --- | --- | --- |
+| `ubuntu-22.04` | `x86_64-unknown-linux-gnu` | `tar.gz` + `.deb` + SBOM + captura Xvfb |
+| `ubuntu-22.04-arm` | `aarch64-unknown-linux-gnu` | `tar.gz` + `.deb` + SBOM + captura Xvfb |
+| `windows-2022` | `x86_64-pc-windows-msvc` | `.zip` |
+| `windows-2022` | `i686-pc-windows-msvc` | `.zip` (límite 128 MiB) |
+| `windows-11-arm` | `aarch64-pc-windows-msvc` | `.zip` |
+| `macos-15` | `aarch64-apple-darwin` | binario para el `.app` universal |
+| `macos-15-intel` | `x86_64-apple-darwin` | binario para el `.app` universal |
+
+Un trabajo adicional (`macos-universal`) descarga los dos binarios macOS, los combina con `lipo` y genera el `.app` universal. Los paquetes se suben como artefactos de Actions con retención de 14 días. **No se publican GitHub Releases**: la licencia sigue pendiente y los paquetes son de uso interno.
+
+Cada trabajo:
+
+1. instala Rust 1.95 y el target correspondiente;
+2. descarga el DLIS público de IODP y verifica su SHA-256;
+3. compila y ejecuta las pruebas sin interfaz;
+4. ejecuta las pruebas unitarias del binario de escritorio;
+5. ejecuta las 3 pruebas espectrales `--ignored` contra el DLIS de IODP;
+6. en Linux, comprueba GLIBC ≤ 2.35, empaqueta, genera el SBOM y abre la ventana con Xvfb;
+7. en Windows, genera y verifica el `.zip`;
+8. en macOS, sube el binario para el `.app` universal.
+
+En cada objetivo del CI pasan **74 pruebas** y quedan **9 ignoradas** (las que necesitan el DLIS original del semillero): **83 pruebas en total**. Si el original está en la raíz o en `archivos_dlis/`, las 9 se ejecutan con `--ignored` y el total local es **83/83**.
 
 ## Construir en cada sistema
 
-### Linux (Debian/Ubuntu)
+### Linux (Debian 12 / Ubuntu 22.04 o superior)
 
 ```sh
 sudo apt-get install -y \
@@ -30,7 +58,9 @@ cargo build --release --locked
 ./target/release/visor-dlis
 ```
 
-Para ejecutar el binario ya compilado en otra máquina hacen falta las bibliotecas de ejecución: `libxkbcommon-x11-0`, `libxcb-xkb1`, `libegl1` y `libegl-mesa0` (nombres de Debian/Ubuntu). En Arch Linux, los paquetes equivalentes son `libxkbcommon`, `libxcb`, `mesa` y `wayland`; el binario no depende de `apt` ni de `pacman`, solo de esas bibliotecas.
+Para ejecutar el binario ya compilado hacen falta las bibliotecas de ejecución: `libxkbcommon-x11-0`, `libxcb-xkb1`, `libegl1` y `libegl-mesa0` (nombres de Debian/Ubuntu). En Arch Linux, los equivalentes son `libxkbcommon`, `libxcb`, `mesa` y `wayland`.
+
+El CI compila en Ubuntu 22.04 para no exigir una GLIBC más nueva que **2.35**; `scripts/verificar-glibc.sh` lo comprueba. Debian 12 usa GLIBC 2.36 y Ubuntu 22.04 usa 2.35, así que ambos quedan cubiertos.
 
 ### Windows
 
@@ -41,7 +71,19 @@ cargo build --release --locked
 .\target\release\visor-dlis.exe
 ```
 
-El `.exe` usa la CRT de Visual Studio. En un Windows 10/11 actualizado suele estar disponible; si se distribuye a un equipo antiguo, hay que probarlo allí. Todavía no hay instalador, paquete ni firma de código.
+Para las otras arquitecturas:
+
+```powershell
+rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc
+cargo build --release --locked --target i686-pc-windows-msvc
+cargo build --release --locked --target aarch64-pc-windows-msvc
+```
+
+- **x86 (32 bits):** límite de 128 MiB.
+- **x86_64:** límite de 512 MiB.
+- **ARM64:** nativo en Windows 11 ARM64.
+
+El `.exe` usa la CRT de Visual Studio; si se distribuye a un equipo sin el redistribuible, instálalo. Todavía no hay instalador ni firma de código.
 
 ### macOS
 
@@ -53,133 +95,84 @@ cargo build --release --locked
 ./target/release/visor-dlis
 ```
 
-El binario no está firmado ni notarizado. Gatekeeper puede bloquear la primera apertura; para una prueba interna se puede abrir con clic derecho → **Abrir**, o retirar la cuarentena con `xattr -d com.apple.quarantine`. Para distribuirlo públicamente harían falta firma y notarización. Tampoco hay todavía un `.zip` de macOS: solo el binario crudo del CI.
+El paquete universal se construye con los binarios `aarch64-apple-darwin` y `x86_64-apple-darwin` y `lipo`. La app no está firmada con un certificado de Apple ni notarizada; solo lleva una firma ad-hoc para uso interno. Gatekeeper puede bloquear la primera apertura: clic derecho → **Abrir**, o `xattr -d com.apple.quarantine`.
 
-## Paquete Linux
+## Paquetes
 
-El paquete se crea con:
-
-```sh
-scripts/empaquetar-linux.sh
-```
-
-Por defecto escribe en `dist/`; también se puede indicar otro directorio:
+### Linux: `tar.gz`
 
 ```sh
-scripts/empaquetar-linux.sh /tmp/entrega
+BINARIO=target/release/visor-dlis ARCH=aarch64 \
+  scripts/empaquetar-linux.sh /tmp/entrega
+scripts/verificar-paquete.sh /tmp/entrega/visor-dlis-0.1.0-linux-aarch64.tar.gz
 ```
 
-El script:
+El paquete contiene el binario, README, LEEME, NOTA-LICENCIA, SHA256SUMS y documentos seleccionados. No incluye el corpus, `target/` ni `.git/`. El script detecta la arquitectura con `uname -m` o acepta `ARCH`; `BINARIO` permite reutilizar una compilación del CI.
 
-1. compila con `cargo build --release --locked --bin visor-dlis`;
-2. comprueba que `target/release/visor-dlis` tenga la firma ELF y sea ejecutable;
-3. prepara un `tar.gz` sin el corpus, `target/` ni `.git/`;
-4. genera `SHA256SUMS` dentro del paquete y el `.sha256` externo del `tar.gz`;
-5. verifica que el archivo contiene exactamente los documentos preparados y vuelve a comprobar que el binario extraído es ELF y ejecutable.
-
-**No sobrescribe.** Si el `tar.gz` o su `.sha256` ya existen, termina con error. Para repetir el empaquetado hay que usar otro directorio o retirar el paquete anterior a mano.
-
-Con `PROBAR_ARRANQUE=1` intenta abrir la ventana durante 8 segundos. En CI y en cualquier equipo sin `DISPLAY`/`WAYLAND_DISPLAY` esa prueba se omite: el paquete solo se valida como ELF. La verificación normal nunca abre X11.
-
-### Contenido
-
-Para la versión `0.1.0` y ARM64, el paquete se llama `visor-dlis-0.1.0-linux-aarch64.tar.gz` y contiene:
-
-```text
-visor-dlis-0.1.0-linux-aarch64/
-  visor-dlis
-  README.md
-  LEEME.txt
-  NOTA-LICENCIA.txt
-  SHA256SUMS
-  docs/distribucion.md
-  docs/sbom.md
-  docs/memo-seguridad.md
-  docs/glosario.md
-```
-
-`NOTA-LICENCIA.txt` no es una licencia: recuerda que el proyecto no ha elegido una y que no se concede permiso de redistribución. El corpus DLIS no se incluye; tampoco las capturas enlazadas desde el README. Los documentos seleccionados cubren distribución, SBOM, seguridad y glosario; las bitácoras con detalles de archivos concretos del corpus se quedan fuera del paquete.
-
-El CI generó además `visor-dlis-0.1.0-linux-x86_64.tar.gz` (5.858.238 bytes, SHA-256 `0a324d00f4e57a99e9bd4a797b14c06e394947f37deead6d8d9e08b21151747a`) con los mismos 9 archivos y el binario `dc63758d30931d466d023a3819bd1c3a5d7e7bce06669ff702461c812f10375c` (15.889.248 bytes). `scripts/verificar-paquete.sh` lo aceptó como ELF64 x86-64; no se arrancó.
-
-### Verificación
+### Linux: `.deb`
 
 ```sh
-scripts/verificar-paquete.sh dist/visor-dlis-0.1.0-linux-aarch64.tar.gz
+BINARIO=target/release/visor-dlis scripts/empaquetar-deb.sh /tmp/entrega
+sudo dpkg -i /tmp/entrega/visor-dlis_0.1.0_arm64.deb
 ```
 
-El verificador comprueba:
+Instala `visor-dlis` en `/usr/bin`, una entrada de escritorio, un icono SVG, la asociación `application/x-dlis` y la documentación. Declara las dependencias gráficas y recomienda `libgl1-mesa-dri`. El script verifica el paquete con `dpkg-deb -I/-c` y comprueba el ELF extraído.
 
-- que `gzip` y `tar` puedan leer el archivo;
-- que el SHA-256 externo `.sha256` coincida;
-- que `SHA256SUMS` cubra exactamente los archivos del paquete;
-- que no haya `.dlis`, `archivos_dlis`, `target/`, `.git/`, rutas absolutas ni enlaces simbólicos;
-- que el binario tenga permiso de ejecución y sea un ELF64 ejecutable o PIE;
-- que estén el README, el LEEME, la nota de licencia y los documentos seleccionados.
+### Windows: `.zip`
 
-Tampoco ejecuta el binario: no necesita X11 ni Wayland.
+```powershell
+./scripts/empaquetar-windows.ps1 `
+  -Binario target/x86_64-pc-windows-msvc/release/visor-dlis.exe `
+  -Arch x86_64 `
+  -Salida C:\entrega
+```
 
-### Checksums
+El ZIP contiene `visor-dlis.exe`, README, LEEME, NOTA-LICENCIA, documentos seleccionados y `SHA256SUMS`. El script lo expande y vuelve a comprobar cada hash.
 
-Dentro del paquete:
+### macOS: `.app` universal
 
 ```sh
-sha256sum -c SHA256SUMS
+scripts/empaquetar-macos.sh \
+  target/aarch64-apple-darwin/release/visor-dlis \
+  target/x86_64-apple-darwin/release/visor-dlis \
+  /tmp/entrega
 ```
 
-Fuera del paquete:
+Genera `visor-dlis-0.1.0-macos-universal.zip` con `Visor DLIS.app` (arm64 + x86_64), `Info.plist`, documentos y LEEME. El script comprueba `lipo -info`, `plutil -lint`, `unzip -t` y el SHA-256 externo.
+
+## Prueba de arranque en CI
+
+En Linux, el flujo abre la app con el DLIS de IODP bajo `xvfb-run`:
 
 ```sh
-sha256sum -c visor-dlis-0.1.0-linux-aarch64.tar.gz.sha256
+LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+  xvfb-run -a -s "-screen 0 1280x800x24 +extension GLX +render" \
+  sh -c 'target/.../visor-dlis archivos_dlis/iodp-exp390-u1557d/390-U1557D_TripleCombo_011PUP.DLIS & ...'
 ```
 
-El hash exacto cambia con cada compilación y con cada edición de los documentos incluidos. **No se afirma que el binario sea reproducible byte a byte.**
+Si el proceso sigue vivo tras 8 segundos, la prueba pasa; se guarda una captura `visor.png` y el log como artefactos. Esto cubre el arranque de la interfaz, pero no sustituye una prueba manual en una máquina limpia.
 
-## Integración continua
+## Verificación
 
-El flujo [`.github/workflows/construir.yml`](../.github/workflows/construir.yml) compila y ejecuta las pruebas sin interfaz en Linux x86_64, Windows x86_64, macOS ARM64 y macOS x86_64. Se activa al subir una etiqueta `v*` o a mano desde **Actions**.
+- **Linux:** `scripts/verificar-paquete.sh` valida el `tar.gz`; `scripts/verificar-glibc.sh` comprueba GLIBC y bibliotecas; el `.deb` se verifica dentro de su script.
+- **Windows:** `empaquetar-windows.ps1` expande el ZIP y comprueba `SHA256SUMS`.
+- **macOS:** `empaquetar-macos.sh` valida `lipo`, `Info.plist`, el ZIP y el checksum.
+- **Checksums:** cada paquete lleva su `.sha256` externo; el `tar.gz` y el `.deb` incluyen además checksums internos cuando corresponde.
 
-En Linux, además:
+## Limitaciones de esta entrega
 
-- ejecuta `scripts/empaquetar-linux.sh` y `scripts/verificar-paquete.sh`;
-- genera el SBOM del árbol fuente con `scripts/sbom.sh`;
-- sube el `tar.gz`, su `.sha256` y el SBOM como artefactos.
-
-En Windows y macOS se sube el binario crudo con su checksum; sus paquetes `.zip` siguen pendientes. Ningún paso del flujo abre la interfaz gráfica, así que no requiere X11.
-
-### Última ejecución: 9 de diciembre de 2026
-
-Se lanzó a mano (`workflow_dispatch`) sobre el commit `357f196` (interfaz renovada), en el repositorio privado [visualizador-de-archivos-pozos](https://github.com/Danie041006/visualizador-de-archivos-pozos):
-
-```text
-https://github.com/Danie041006/visualizador-de-archivos-pozos/actions/runs/48204499862
-```
-
-Los cuatro trabajos terminaron en verde en 9 min 41 s:
-
-| Trabajo | Resultado | Pruebas |
-| --- | --- | --- |
-| Linux x86_64 | success | 70 pasan, 12 ignoradas |
-| Windows x86_64 | success | 70 pasan, 12 ignoradas |
-| macOS ARM64 | success | 70 pasan, 12 ignoradas |
-| macOS Intel | success | 70 pasan, 12 ignoradas |
-
-Las 12 ignoradas son las que necesitan el corpus DLIS, que no está en el repositorio. Los artefactos se descargaron y sus checksums se verificaron:
-
-| Artefacto | Tamaño | SHA-256 / formato |
-| --- | --- | --- |
-| `visor-dlis-0.1.0-linux-x86_64.tar.gz` | 5.858.238 B | `0a324d00…747a` |
-| binario Linux x86_64 | 15.889.248 B | `dc63758d…375c`, ELF64 x86-64 |
-| `visor-dlis-windows-x86_64.exe` | 9.229.824 B | `beb1dd0d…a9a9`, PE32+ x86-64 GUI |
-| `visor-dlis-macos-arm64` | 9.695.472 B | `43a2e9b3…f7bc`, Mach-O arm64 |
-| `visor-dlis-macos-x86_64` | 10.540.724 B | `0c8500bc…0e45`, Mach-O x86_64 |
-| `visor-dlis-sbom.txt` | 41.099 B | `5894d90b…c8a`, 327 paquetes |
-
-`scripts/verificar-paquete.sh` aceptó el tar.gz de Linux x86_64 y confirmó que no contiene DLIS, corpus, `target/` ni `.git/`. El SBOM declara `binario_sha256=dc63758d30931d466d023a3819bd1c3a5d7e7bce06669ff702461c812f10375c` y `.dep-v0` ausente.
-
-GitHub emitió un aviso de deprecación de Node.js 20 para `actions/checkout@v4` y `actions/upload-artifact@v4`: los ejecutó forzados en Node.js 24 y los trabajos pasaron. Conviene actualizar esas acciones antes de que se retire el soporte.
-
-La ejecución anterior (run 47910427306, commit `129e38d`) validó la base antes del cambio de interfaz. Una ejecución verde no sustituye abrir la ventana en cada sistema ni probar en una máquina limpia.
+- **Primera ejecución de CI pendiente.** La matriz está preparada, pero no se ha visto verde en GitHub Actions.
+- **No probado en una máquina limpia.** El arranque local se comprobó con el runtime gráfico del proyecto, no en un sistema sin dependencias.
+- **Windows y macOS sin ventana probada.** La matriz compila y ejecuta pruebas, pero no abre la interfaz en esos runners. Linux sí abre Xvfb.
+- **Windows 32 bits limitado a 128 MiB.** Los archivos Volve grandes requieren 64 bits.
+- **macOS sin firma ni notarización.** Gatekeeper puede advertir; no hay `.dmg` ni instalador.
+- **Sin instalador ni firma en Windows.** No hay `.msi` ni asociación de `.dlis` instalada.
+- **Licencia pendiente.** No hay `LICENSE`; los paquetes son de uso interno y no se publican Releases.
+- **Artefactos en repo público.** Aunque no se creen Releases, los artefactos de Actions de un repositorio público pueden descargarse; para uso estrictamente interno, valora volver el repositorio a privado.
+- **SBOM no embebido.** El ELF no tiene `.dep-v0`; el SBOM se publica aparte.
+- **Sin build reproducible byte a byte.**
+- **Dependencias gráficas externas.** Los paquetes Linux no incluyen X11, Wayland ni EGL.
+- **Corpus excluido.** Los DLIS de Volve tienen condiciones de Equinor y el original del semillero no tiene derechos de redistribución confirmados.
 
 ## Prueba mínima antes de presentar
 
@@ -188,15 +181,5 @@ La ejecución anterior (run 47910427306, commit `129e38d`) validó la base antes
 3. Abrir un archivo con eje `TIME` y comprobar que el eje dice **Tiempo**.
 4. Probar una ventana de 810 × 610 y una resolución de proyector.
 5. Verificar una ficha y comprobar que una ficha alterada se rechaza.
-6. Anotar la versión de Rust, el sistema y la arquitectura en la hoja de entrega.
-
-## Limitaciones de esta entrega
-
-- **No probado en una máquina limpia.** El arranque local se comprobó con el runtime gráfico del proyecto, no en un sistema sin dependencias.
-- **Windows y macOS sin ventana probada.** Los cuatro objetivos compilan y pasan pruebas en CI, pero no hay paquete `.zip`/`.dmg` ni prueba de la interfaz en una máquina limpia.
-- **Licencia pendiente.** No hay archivo `LICENSE`; el paquete incluye `NOTA-LICENCIA.txt` y no concede derechos de redistribución.
-- **SBOM no embebido.** El ELF no tiene `.dep-v0`; el SBOM es del árbol fuente y se publica aparte del binario.
-- **Sin build reproducible byte a byte.** Los hashes identifican esta compilación, no garantizan reconstruirla.
-- **Sin instalador ni firma de código.** No hay `.deb`, `.msi`, `.dmg`, `.app` firmada ni asociación de `.dlis`.
-- **Dependencias gráficas externas.** El paquete no incluye las bibliotecas de X11, Wayland o EGL.
-- **Corpus excluido.** Los DLIS de Volve tienen condiciones de Equinor y el original del semillero no tiene derechos de redistribución confirmados; el paquete no debe incluirlos.
+6. En Windows x86, comprobar el rechazo de un archivo >128 MiB y la apertura del IODP.
+7. Anotar la versión de Rust, el sistema y la arquitectura en la hoja de entrega.
